@@ -16,12 +16,14 @@
 // Clock: SB_HFOSC at 48 MHz (no PLL needed on FPGA_B).
 // Reset: 15-cycle power-on reset counter.
 //
-// DEMO_MODE = 1: ignore SPI; append the next character of a test string every
-// 0.5 s. Proves the driver board, segment map and brightness before FPGA_A
-// exists.
+// DEMO_MODE = 1: ignore SPI and the char_shift buffer; drive one static glyph
+// on one digit, blanks everywhere else. Change DEMO_CHAR / DEMO_DIGIT to pick
+// which test character goes on which position.
 
 module fpga_b_top #(
-    parameter bit DEMO_MODE = 0
+    parameter bit        DEMO_MODE  = 1,     // hardcoded for driver bring-up; flip to 0 once SPI is live
+    parameter bit [7:0]  DEMO_CHAR  = "8",   // ASCII glyph shown on DEMO_DIGIT
+    parameter bit [2:0]  DEMO_DIGIT = 3'd0   // 0..3 = module A DIG1..DIG4, 4..7 = module B DIG1..DIG4
 ) (
     input  logic       sck,         // from FPGA_A
     input  logic       mosi,
@@ -32,7 +34,11 @@ module fpga_b_top #(
 );
     // ---------------- Clock (SB_HFOSC, 48 MHz) ----------------
     logic clk;
-    HSOSC hf_osc (.CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(clk));
+    SB_HFOSC #(.CLKHF_DIV("0b00")) hf_osc (
+        .CLKHFPU (1'b1),
+        .CLKHFEN (1'b1),
+        .CLKHF   (clk)
+    );
 
     // ---------------- Power-on reset ----------------
     logic [3:0] por_cnt = 4'd0;
@@ -62,31 +68,37 @@ module fpga_b_top #(
     logic [7:0] char_in;
 
     generate if (DEMO_MODE) begin : demo
-        // Append a test-string character every ~0.5 s
-        localparam int DEMO_LEN    = 9;                       // chars in DEMO_STR
-        localparam int TICK_CYCLES = 24_000_000;              // 0.5 s at 48 MHz
-        // Packed logic vector, MSB-first: DEMO_STR[71:64] = 'H', [7:0] = ' '
-        localparam logic [DEMO_LEN*8-1:0] DEMO_STR = "Hi World ";
-        logic [24:0] tick_cnt;
-        logic [3:0]  idx;
+        // Scroll 0-9, A-Z, space (37 glyphs) right-to-left, one per TICK.
+        localparam int TICK_CYCLES = 24_000_000;   // ~250 ms at 48 MHz
+        localparam int SEQ_LEN     = 37;
+
+        logic [31:0] tick_cnt;
+        logic [5:0]  seq_idx;
         logic        tick;
+        logic [7:0]  seq_char;
 
         always_ff @(posedge clk or negedge rst_n) begin
             if (!rst_n) begin
                 tick_cnt <= '0;
-                idx      <= '0;
+                seq_idx  <= '0;
             end else if (tick_cnt == TICK_CYCLES-1) begin
                 tick_cnt <= '0;
-                idx      <= (idx == DEMO_LEN-1) ? 4'd0 : idx + 1'b1;
+                seq_idx  <= (seq_idx == SEQ_LEN-1) ? 6'd0 : seq_idx + 1'b1;
             end else begin
                 tick_cnt <= tick_cnt + 1'b1;
             end
         end
-        assign tick    = (tick_cnt == TICK_CYCLES-1);
+        assign tick = (tick_cnt == TICK_CYCLES-1);
+
+        always_comb begin
+            if      (seq_idx < 6'd10) seq_char = 8'h30 + {2'b00, seq_idx};             // '0'..'9'
+            else if (seq_idx < 6'd36) seq_char = 8'h41 + {2'b00, (seq_idx - 6'd10)};   // 'A'..'Z'
+            else                       seq_char = 8'h20;                                // space
+        end
+
         assign append  = tick;
         assign clear   = 1'b0;
-        // idx 0 -> 'H' (top byte), idx DEMO_LEN-1 -> ' ' (bottom byte)
-        assign char_in = DEMO_STR[(DEMO_LEN-1-idx)*8 +: 8];
+        assign char_in = seq_char;
     end else begin : live
         assign append  = frame_valid && (spi_cmd == 8'h01);
         assign clear   = frame_valid && (spi_cmd == 8'h02);
@@ -94,8 +106,9 @@ module fpga_b_top #(
     end endgenerate
 
      // ---------------- Char buffer + glyph ROM ----------------
-    logic [2:0] rd_digit;
-    logic [7:0] rd_char;
+    logic [2:0]  rd_digit;
+    logic [7:0]  rd_char;
+    logic [7:0]  rd_char_buf;    // output of the FIFO buffer; bypassed in demo mode
     logic [14:0] seg_pattern;
 
     char_shift u_buf (
@@ -105,7 +118,9 @@ module fpga_b_top #(
         .clear    (clear),
         .char_in  (char_in),
         .rd_digit (rd_digit),
-        .rd_char  (rd_char));
+        .rd_char  (rd_char_buf));
+
+    assign rd_char = rd_char_buf;
 
     seg_rom u_rom (
         .ascii (rd_char),
@@ -122,7 +137,5 @@ module fpga_b_top #(
         .digit_a     (dig_a),
         .digit_b     (dig_b)
     );
-
-
-
+    
 endmodule

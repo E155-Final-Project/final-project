@@ -1,0 +1,37 @@
+# fpga_b_top.pcf
+# iCE40 UP5K SG48 pin constraints for FPGA_B (nextpnr-ice40)
+# Author: Haspard Murphy   Created: 2026-11-23
+
+# --- SPI from FPGA_A ---
+set_io sck    2
+set_io mosi   3
+set_io cs_n   4
+
+# --- Shared segment bus ---
+set_io seg[0] 23
+set_io seg[1] 25
+set_io seg[2] 26
+set_io seg[3] 27
+set_io seg[4] 28
+set_io seg[5] 31
+set_io seg[6] 32
+
+# --- Module A commons ---
+set_io dig_a[0] 34
+set_io dig_a[1] 36
+set_io dig_a[2] 37
+set_io dig_a[3] 38
+set_io dig_a[4] 42
+set_io dig_a[5] 43
+set_io dig_a[6] 44
+set_io dig_a[7] 45
+
+# --- Module B commons ---
+set_io dig_b[0] 46
+set_io dig_b[1] 47
+set_io dig_b[2] 48
+set_io dig_b[3] 6
+set_io dig_b[4] 9
+set_io dig_b[5] 10
+set_io dig_b[6] 12
+set_io dig_b[7] 13

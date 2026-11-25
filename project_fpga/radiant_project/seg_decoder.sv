@@ -35,9 +35,9 @@ module seg_rom (
 
             // Uppercase
             "A": segs = 15'h00F7;  // A B C E F G1 G2
-            "B": segs = 15'h00FF;  // == 8
+            "B": segs = 15'h128F;  // A B C D G2 J K L M 0001 0010 1000 1111 
             "C": segs = 15'h0039;  // A D E F
-            "D": segs = 15'h121E;  // B C D E J M
+            "D": segs = 15'h120F;  // A B C D J K L M  0001 0010 0000 1111
             "E": segs = 15'h00F9;  // A D E F G1 G2
             "F": segs = 15'h00F1;  // A E F G1 G2
             "G": segs = 15'h00BD;  // A C D E F G2
@@ -55,7 +55,7 @@ module seg_rom (
             "S": segs = 15'h00ED;  // == 5
             "T": segs = 15'h1201;  // A J M
             "U": segs = 15'h003E;  // B C D E F
-            "V": segs = 15'h2830;  // E F L N
+            "V": segs = 15'h2430;  // E F K N 
             "W": segs = 15'h3836;  // B C E F L M N
             "X": segs = 15'h2D00;  // H K L N
             "Y": segs = 15'h1500;  // H K M
@@ -76,7 +76,7 @@ module seg_rom (
 
             " ": segs = 15'h0000;
 
-            default: segs = 15'h7FFF;  // unknown byte: all segments on
+            default: segs = 15'h0;  // unknown byte: all segments on
         endcase
 
 endmodule
