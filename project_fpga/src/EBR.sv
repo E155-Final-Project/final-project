@@ -5,19 +5,23 @@ module BNN_thresh (
     output logic [9:0] thresh
 );
 
-    // Paths are relative to Radiant's synthesis folder (radiant_project/final_project/impl_1).
-    // Testbenches load these ROMs themselves from +MEM_DIR.
+    // These paths are for Radiant only. They are relative to the folder LSE
+    // synthesizes in, project_fpga/radiant_project/final_project/impl_1, and
+    // point at the repo's BNN/mem (four levels up). Don't change them to suit a
+    // simulation: the sims run from project_fpga/sim, where they don't resolve,
+    // so every testbench loads these ROMs itself from +MEM_DIR
+    // (default ../../BNN/mem).
     // The .mem files hold 3 hex digits (12 bits) per value, so the ROMs are 12 bits
     // wide; every threshold fits in 10 bits, so only the low 10 are used.
     logic [11:0] l0_thresh, l1_thresh, l2_thresh;
 
-    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../BNN/mem/l0_thresh.mem")) l0_thresh_rom (
+    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../../../BNN/mem/l0_thresh.mem")) l0_thresh_rom (
         .clk(clk), .addr(neuron), .data(l0_thresh));
 
-    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../BNN/mem/l1_thresh.mem")) l1_thresh_rom (
+    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../../../BNN/mem/l1_thresh.mem")) l1_thresh_rom (
         .clk(clk), .addr(neuron), .data(l1_thresh));
 
-    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../BNN/mem/l2_thresh.mem")) l2_thresh_rom (
+    BNN_ebr_rom #(.DEPTH(512), .WIDTH(12), .MEM_FILE("../../../../BNN/mem/l2_thresh.mem")) l2_thresh_rom (
         .clk(clk), .addr(neuron), .data(l2_thresh));
 
     always_comb

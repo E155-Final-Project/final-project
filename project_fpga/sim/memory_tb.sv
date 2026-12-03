@@ -5,7 +5,8 @@
 // 2. Reads every weight word back (one-clock latency) and compares.
 // 3. Reads every threshold for layers 0..2 and checks that layer 3 gives 0.
 //
-// Run with the working directory set to BNN/mem. The testbench loads the
+// Reads the .mem files from +MEM_DIR (default ../../BNN/mem, for running from
+// project_fpga/sim like the other testbenches). The testbench loads the
 // threshold ROMs itself, since BNN_thresh's paths are set for Radiant.
 // Needs the Radiant iCE40UP simulation library for SP256K.
 
@@ -49,18 +50,21 @@ module memory_tb;
     endfunction
 
     int errors = 0;
+    string mem_dir;
 
     initial begin
-        $readmemh("l0_weights.mem", w_exp, L0_BASE, L1_BASE - 1);
-        $readmemh("l1_weights.mem", w_exp, L1_BASE, L2_BASE - 1);
-        $readmemh("l2_weights.mem", w_exp, L2_BASE, L3_BASE - 1);
-        $readmemh("l3_weights.mem", w_exp, L3_BASE, N_WEIGHT_WORDS - 1);
-        $readmemh("l0_thresh.mem",  t0);
-        $readmemh("l1_thresh.mem",  t1);
-        $readmemh("l2_thresh.mem",  t2);
-        $readmemh("l0_thresh.mem",  dut.thresh_rom.l0_thresh_rom.mem);
-        $readmemh("l1_thresh.mem",  dut.thresh_rom.l1_thresh_rom.mem);
-        $readmemh("l2_thresh.mem",  dut.thresh_rom.l2_thresh_rom.mem);
+        if (!$value$plusargs("MEM_DIR=%s", mem_dir)) mem_dir = "../../BNN/mem";
+
+        $readmemh({mem_dir, "/l0_weights.mem"}, w_exp, L0_BASE, L1_BASE - 1);
+        $readmemh({mem_dir, "/l1_weights.mem"}, w_exp, L1_BASE, L2_BASE - 1);
+        $readmemh({mem_dir, "/l2_weights.mem"}, w_exp, L2_BASE, L3_BASE - 1);
+        $readmemh({mem_dir, "/l3_weights.mem"}, w_exp, L3_BASE, N_WEIGHT_WORDS - 1);
+        $readmemh({mem_dir, "/l0_thresh.mem"},  t0);
+        $readmemh({mem_dir, "/l1_thresh.mem"},  t1);
+        $readmemh({mem_dir, "/l2_thresh.mem"},  t2);
+        $readmemh({mem_dir, "/l0_thresh.mem"},  dut.thresh_rom.l0_thresh_rom.mem);
+        $readmemh({mem_dir, "/l1_thresh.mem"},  dut.thresh_rom.l1_thresh_rom.mem);
+        $readmemh({mem_dir, "/l2_thresh.mem"},  dut.thresh_rom.l2_thresh_rom.mem);
 
         new_word = 0; load_start = 0; load_weights = 0; load_data = 0;
         weight_addr = 0; layer = 0; neuron = 0;
