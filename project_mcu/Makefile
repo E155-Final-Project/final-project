@@ -1,5 +1,5 @@
 CC      = gcc
-INC     = -Isrc/app -Isrc/capture -Isrc/raster -Isrc/fpga -Isrc/ui -Isrc/testdata -Itest/support
+INC     = -Isrc/app -Isrc/capture -Isrc/raster -Isrc/fpga -Isrc/ui -Isrc/tests -Itest/support
 CFLAGS  = -std=c11 -Wall -Wextra -O2 $(INC)
 BUILD   = build
 

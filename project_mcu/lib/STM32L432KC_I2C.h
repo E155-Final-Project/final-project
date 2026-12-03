@@ -1,9 +1,8 @@
 // STM32L432KC_I2C.h
-// I2C1 master driver. 400 kHz Fast Mode, open-drain on PA9/PA10.
-// Blocking write / read / write-then-read with repeated start.
-// Returns an error code instead of hanging on NACK or bus hangup.
+// I2C1 master driver, open-drain, 400 kHz (needs external pull-ups).
+// Returns an error code if the transaction doesn't complete.
 //
-// Written for the E155 final project by Haspard Murphy.
+// Written for the E155 final project by Haspard Murphy and Pierce Clark.
 // Register references: RM0394 Chapter 39 (I2C).
 
 #ifndef STM32L4_I2C_H
@@ -17,9 +16,13 @@
 #define I2C_ERR_TIMEOUT 2       // a wait loop hit its budget
 #define I2C_ERR_BUS     3       // BERR or ARLO on the bus
 
-/* Enable I2C1 clock, configure PA9/PA10 AF4 open-drain, load TIMINGR for
- * ~400 kHz at 80 MHz PCLK1. */
-void i2cInit(void);
+/* Enable and reset I2C1, configure the SCL/SDA pins (e.g. PIN_I2C_SCL /
+ * PIN_I2C_SDA) as AF4 open-drain, and load TIMINGR for 80 MHz PCLK1. */
+void i2cInit(int I2C_SCL_PIN, int I2C_SDA_PIN);
+
+/* Turn the per-failure "[i2c] ..." UART log on (1, default) or off (0).
+ * Only has an effect when I2C_DEBUG is 1 in the driver. */
+void i2cSetDebug(int on);
 
 /* Write n bytes to a 7-bit address. */
 int i2cWrite(uint8_t addr7, const uint8_t * data, uint16_t n);
@@ -27,8 +30,7 @@ int i2cWrite(uint8_t addr7, const uint8_t * data, uint16_t n);
 /* Read n bytes from a 7-bit address. */
 int i2cRead(uint8_t addr7, uint8_t * data, uint16_t n);
 
-/* Write wn bytes then (with repeated start) read rn bytes.
- * This is the "set register, read value" pattern used by Trill. */
+/* Write wn bytes then (with repeated start) read rn bytes. */
 int i2cWriteRead(uint8_t addr7,
                  const uint8_t * wdata, uint16_t wn,
                  uint8_t * rdata, uint16_t rn);
