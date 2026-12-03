@@ -8,7 +8,7 @@ Copyright (c) 1995-2001 Lucent Technologies Inc.  All rights reserved.
 Copyright (c) 2001 Agere Systems   All rights reserved.
 Copyright (c) 2002-2026 Lattice Semiconductor Corporation,  All rights reserved.
 
-Command line:   map -pdc C:/Users/pclark/Documents/GitHub/final-project/project_fpga/radiant_project/final_project/PDC.pdc -i final_project_impl_1_syn.udb -o final_project_impl_1_map.udb -mp final_project_impl_1.mrp -hierrpt -gui -msgset C:/Users/pclark/Documents/GitHub/final-project/project_fpga/radiant_project/final_project/promote.xml 
+Command line:   map -pdc C:/Users/pclark/Documents/GitHub/final-project/project_fpga/radiant_project/final_project/bnn.pdc -i final_project_impl_1_syn.udb -o final_project_impl_1_map.udb -mp final_project_impl_1.mrp -hierrpt -gui -msgset C:/Users/pclark/Documents/GitHub/final-project/project_fpga/radiant_project/final_project/promote.xml 
 
 Loading device for application GENERIC from file 'itpa08.nph' in environment: C:/lscc/radiant/2026.1/ispfpga.
 Package Status:                     Preliminary    Version 1.5.
@@ -103,16 +103,16 @@ Constraint Summary:
 
 Total CPU Time: 0 secs  
 Total REAL Time: 0 secs  
-Peak Memory Usage: 76 MB
+Peak Memory Usage: 75 MB
 
-Checksum -- map: 6df68a0e9a3d88cc85d6cce07dc4bf99fd106918
-**** CMD map_run - CPU/Elapsed: 0 secs / 0 secs , MEM/Increased: 59.761 Mb/ 0.188 Mb, DATE: 19:51:16 11/17/26
+Checksum -- map: a750eb67238888cab7598e4fcf691d69227fb28
+**** CMD map_run - CPU/Elapsed: 0 secs / 0 secs , MEM/Increased: 59.879 Mb/ 0.188 Mb, DATE: 21:31:35 12/02/26
 Thank you for using Radiant. Total CPU/Elapsed time: 0 secs /0 secs 
 
 pnmainc -log pnmain "final_project_impl_1_par.tcl"
 
 PAR: Place And Route Radiant Software (64-bit) 2026.1.0.37.0.
-PARed on: Tue Nov 17 19:51:21 2026
+PARed on: Wed Dec  2 21:31:39 2026
 
 Command Line: par -w -t 1 -cores 1 -hsp m -exp parPathBased=ON \
 	final_project_impl_1_map.udb final_project_impl_1_par.dir/5_1.udb 
@@ -142,9 +142,9 @@ Beginning Place Design
 Phase 1 Placer Initialization 
 Number of Signals: 1071
 Number of Connections: 2768
-Phase 1 Placer Initialization Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 88.37, Gain Memory : 4.60  
+Phase 1 Placer Initialization Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 88.34, Gain Memory : 4.57  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 88.37 ; gain = 4.60 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 88.34 ; gain = 4.57 
 
 Phase 2 Logic Packing 
 Device utilization summary:
@@ -171,61 +171,61 @@ Device utilization summary:
    I3C                0/2             0% used
    OPENDRAIN          0/3             0% used
 
-Phase 2 Logic Packing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.01  |   Memory (MB) - Peak Memory : 88.82, Gain Memory : 0.34  
+Phase 2 Logic Packing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.01  |   Memory (MB) - Peak Memory : 88.69, Gain Memory : 0.28  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 88.82 ; gain = 0.34 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 88.69 ; gain = 0.28 
 
 Phase 3 Hierarchical Placement 
 Pin Constraint Summary:
    6 out of 6 pins locked (100% locked).
 Phase 3.1 Clustering & Global Placement 
-Phase 3.1 Clustering & Global Placement Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 90.35, Gain Memory : 0.01  
+Phase 3.1 Clustering & Global Placement Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 90.27, Gain Memory : 0.00  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 90.35 ; gain = 0.01 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 90.27 ; gain = 0.00 
 
-Phase 3 Hierarchical Placement Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 90.36, Gain Memory : 1.54  
+Phase 3 Hierarchical Placement Complete: Time (s) - CPU Time : 0.03, Real Time : 0.02  |   Memory (MB) - Peak Memory : 90.29, Gain Memory : 1.60  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 90.36 ; gain = 1.54 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 90.29 ; gain = 1.60 
 
 Phase 4 Apollo Placement 
 
-.........................
+................
 Finished Placer Phase 0 (AP).  CPU time: 1 secs , REAL time: 0 secs 
 
-Phase 4 Apollo Placement Complete: Time (s) - CPU Time : 0.61, Real Time : 0.64  |   Memory (MB) - Peak Memory : 97.81, Gain Memory : 7.45  
+Phase 4 Apollo Placement Complete: Time (s) - CPU Time : 0.45, Real Time : 0.45  |   Memory (MB) - Peak Memory : 99.99, Gain Memory : 9.70  
 
-Time: cpu = 00:00:01 ; elapsed : 00:00:01 . Memory (MB): peak = 97.81 ; gain = 7.45 
+Time: cpu = 00:00:01 ; elapsed : 00:00:01 . Memory (MB): peak = 99.99 ; gain = 9.70 
 
 Phase 5 Constructive Placement 
 Phase 5.1 Iterative Refinement 
 ..  ..
 ....................
 
-Placer score = 236106.
+Placer score = 251018.
 
 Device SLICE utilization summary after final SLICE packing:
-   SLICE            329/2640         12% used
+   SLICE            331/2640         12% used
 
-Phase 5.1 Iterative Refinement Complete: Time (s) - CPU Time : 3.64, Real Time : 3.70  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 17.35  
+Phase 5.1 Iterative Refinement Complete: Time (s) - CPU Time : 3.59, Real Time : 3.73  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 19.73  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 113.99 ; gain = 17.35 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 19.73 
 
-Phase 5 Constructive Placement Complete: Time (s) - CPU Time : 3.64, Real Time : 3.70  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 17.35  
+Phase 5 Constructive Placement Complete: Time (s) - CPU Time : 3.59, Real Time : 3.73  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 19.73  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 113.99 ; gain = 17.35 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 19.73 
 
 Phase 6 Placement Optimization 
 Phase 6.1 Local Optimization 
 .
 
-Placer score =  252761
-Phase 6.1 Local Optimization Complete: Time (s) - CPU Time : 0.12, Real Time : 0.11  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 6.56  
+Placer score =  260560
+Phase 6.1 Local Optimization Complete: Time (s) - CPU Time : 0.11, Real Time : 0.12  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 7.06  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:05 . Memory (MB): peak = 113.99 ; gain = 6.56 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 7.06 
 
-Phase 6 Placement Optimization Complete: Time (s) - CPU Time : 0.12, Real Time : 0.11  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 6.56  
+Phase 6 Placement Optimization Complete: Time (s) - CPU Time : 0.11, Real Time : 0.12  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 7.06  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:05 . Memory (MB): peak = 113.99 ; gain = 6.56 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 7.06 
 
 Phase 7 IC1PL_TKPP 
 
@@ -233,7 +233,7 @@ Phase 7 IC1PL_TKPP
 
 Global Clocks :
   PRIMARY "clk" from comp "hf_osc" on site "HFOSC_R1C32", clk load = 65, ce load = 0, sr load = 0
-  PRIMARY "sck_c" from comp "sck" on PIO site "21 (PL19B)", clk load = 74, ce load = 0, sr load = 0
+  PRIMARY "sck_c" from comp "sck" on PIO site "42 (PR9A)", clk load = 74, ce load = 0, sr load = 0
 
   PRIMARY  : 2 out of 8 (25%)
 
@@ -250,38 +250,38 @@ I/O Bank Usage Summary:
 +----------+---------------+------------+------------+------------+
 | I/O Bank | Usage         | Bank Vccio | Bank Vref1 | Bank Vref2 |
 +----------+---------------+------------+------------+------------+
-| 0        | 2 / 14 ( 14%) | 3.3V       |            |            |
-| 1        | 4 / 14 ( 28%) | 3.3V       |            |            |
+| 0        | 6 / 14 ( 42%) | 3.3V       |            |            |
+| 1        | 0 / 14 (  0%) | OFF        |            |            |
 | 2        | 0 / 8 (  0%)  | OFF        |            |            |
 +----------+---------------+------------+------------+------------+
 
-Phase 7 IC1PL_TKPP Complete: Time (s) - CPU Time : 0.00, Real Time : 0.01  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 6.39  
+Phase 7 IC1PL_TKPP Complete: Time (s) - CPU Time : 0.02, Real Time : 0.01  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 6.87  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:05 . Memory (MB): peak = 113.99 ; gain = 6.39 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 6.87 
 
-Total Placer CPU time: 4 secs, REAL time = 5 secs
+Total Placer CPU time: 4 secs, REAL time = 4 secs
 
 
-Checksum -- place: dc9e28019b331b3f67c0e204968e9a95cd2bdc2
-Ending Place Design : Time (s) - CPU Time : 4.52, Real Time : 4.58  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 30.23  
+Checksum -- place: ca79b0f28c5382ec82f9524ba778349f853764b2
+Ending Place Design : Time (s) - CPU Time : 4.28, Real Time : 4.43  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 30.43  
 
-Time: cpu = 00:00:05 ; elapsed : 00:00:05 . Memory (MB): peak = 113.99 ; gain = 30.23 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 114.18 ; gain = 30.43 
 
 
  Phase Summary Table: 	
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
 | Phase Name                                             | CPU Time(s) | Wall Time(s) | Peak Memory(MB) | Memory Gain(MB)|
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
-| Phase 1 Placer Initialization                          | 0.00        |         0.00 |           88.37 |           4.60 |
-| Phase 2 Logic Packing                                  | 0.00        |         0.01 |           88.82 |           0.34 |
-| Phase 3 Hierarchical Placement                         | 0.02        |         0.02 |           90.36 |           1.54 |
-| Phase 3.1 Clustering & Global Placement                | 0.00        |         0.00 |           90.35 |           0.01 |
-| Phase 4 Apollo Placement                               | 0.61        |         0.64 |           97.81 |           7.45 |
-| Phase 5 Constructive Placement                         | 3.64        |         3.70 |          113.99 |          17.35 |
-| Phase 5.1 Iterative Refinement                         | 3.64        |         3.70 |          113.99 |          17.35 |
-| Phase 6 Placement Optimization                         | 0.12        |         0.11 |          113.99 |           6.56 |
-| Phase 6.1 Local Optimization                           | 0.12        |         0.11 |          113.99 |           6.56 |
-| Phase 7 IC1PL_TKPP                                     | 0.00        |         0.01 |          113.99 |           6.39 |
+| Phase 1 Placer Initialization                          | 0.00        |         0.00 |           88.34 |           4.57 |
+| Phase 2 Logic Packing                                  | 0.00        |         0.01 |           88.69 |           0.28 |
+| Phase 3 Hierarchical Placement                         | 0.03        |         0.02 |           90.29 |           1.60 |
+| Phase 3.1 Clustering & Global Placement                | 0.00        |         0.00 |           90.27 |           0.00 |
+| Phase 4 Apollo Placement                               | 0.45        |         0.45 |           99.99 |           9.70 |
+| Phase 5 Constructive Placement                         | 3.59        |         3.73 |          114.18 |          19.73 |
+| Phase 5.1 Iterative Refinement                         | 3.59        |         3.73 |          114.18 |          19.73 |
+| Phase 6 Placement Optimization                         | 0.11        |         0.12 |          114.18 |           7.06 |
+| Phase 6.1 Local Optimization                           | 0.11        |         0.12 |          114.18 |           7.06 |
+| Phase 7 IC1PL_TKPP                                     | 0.02        |         0.01 |          114.18 |           6.87 |
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
 Writing design to file final_project_impl_1_par.dir/5_1.udb ...
 
@@ -289,7 +289,7 @@ Starting Route Task
 Beginning Route Design 
 Phase 1 Build Route Design 
 
-Start NBR router at 19:51:26 11/17/26
+Start NBR router at 21:31:44 12/02/26
 
 *****************************************************************
 Info: NBR allows conflicts(one node used by more than one signal)
@@ -304,30 +304,30 @@ Note: NBR uses a different method to calculate timing slacks. The
       tool to verify your design.                                
 *****************************************************************
 
-Phase 1 Build Route Design Complete: Time (s) - CPU Time : 0.05, Real Time : 0.05  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 27.16  
+Phase 1 Build Route Design Complete: Time (s) - CPU Time : 0.03, Real Time : 0.05  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 27.63  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 113.99 ; gain = 27.16 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 114.18 ; gain = 27.63 
 
 Phase 2 Design Checks and Routing Setup 
-Phase 2 Design Checks and Routing Setup Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 113.99, Gain Memory : 8.34  
+Phase 2 Design Checks and Routing Setup Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 114.18, Gain Memory : 8.82  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 113.99 ; gain = 8.34 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 114.18 ; gain = 8.82 
 
 Phase 3 Dedicated Net and Clock Routing 
 Phase 3.1 Routing User Constraints 
-Phase 3.1 Routing User Constraints Complete: Time (s) - CPU Time : 0.30, Real Time : 0.29  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 15.05  
+Phase 3.1 Routing User Constraints Complete: Time (s) - CPU Time : 0.28, Real Time : 0.29  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 15.31  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.70 ; gain = 15.05 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 15.31 
 
 Phase 3.2 Dedicated Routing 
-Phase 3.2 Dedicated Routing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 15.82  
+Phase 3.2 Dedicated Routing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 14.73  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.70 ; gain = 15.82 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 14.73 
 
 Phase 3.3 Clock Net Routing 
-Phase 3.3 Clock Net Routing Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 20.09  
+Phase 3.3 Clock Net Routing Complete: Time (s) - CPU Time : 0.02, Real Time : 0.01  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 20.26  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.70 ; gain = 20.09 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 20.26 
 
 Phase 3.4 Dedicated Net and Clock Routing Finalization 
 Preassignment Summary:
@@ -337,83 +337,83 @@ Preassignment Summary:
 ---------------------------------------------------------
 Clock routing summary:
 Primary clocks (2 used out of 8 available):
+#3  Signal "sck_c"
+       Clock   loads: 74    out of    74 routed (100.00%)
 #4  Signal "clk"
        Clock   loads: 65    out of    65 routed (100.00%)
-#7  Signal "sck_c"
-       Clock   loads: 74    out of    74 routed (100.00%)
 ---------------------------------------------------------
 --------------------------------------------------------------------------------
-Phase 3.4 Dedicated Net and Clock Routing Finalization Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 18.55  
+Phase 3.4 Dedicated Net and Clock Routing Finalization Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 19.64  
 
-Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.70 ; gain = 18.55 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 19.64 
 
 Total conns with timing constraints =        0
-Phase 3 Dedicated Net and Clock Routing Complete: Time (s) - CPU Time : 0.42, Real Time : 0.42  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 15.05  
+Phase 3 Dedicated Net and Clock Routing Complete: Time (s) - CPU Time : 0.39, Real Time : 0.40  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 15.31  
 
-Time: cpu = 00:00:01 ; elapsed : 00:00:01 . Memory (MB): peak = 120.70 ; gain = 15.05 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 15.31 
 
 Phase 4 Pre-Detailed Routing 
-Phase 4 Pre-Detailed Routing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.70, Gain Memory : 15.04  
+Phase 4 Pre-Detailed Routing Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 120.67, Gain Memory : 15.48  
 
-Time: cpu = 00:00:01 ; elapsed : 00:00:01 . Memory (MB): peak = 120.70 ; gain = 15.04 
+Time: cpu = 00:00:00 ; elapsed : 00:00:00 . Memory (MB): peak = 120.67 ; gain = 15.48 
 
 Phase 5 Detailed Routing 
     TimerIf::skewscore 0
 Phase 5.1 Initial Detailed Routing 
 
-Start NBR section for initial routing at 19:51:26 11/17/26
+Start NBR section for initial routing at 21:31:44 12/02/26
 Level 4, iteration 1
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 Routing in Serial Mode ......
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-65(0.02%) conflicts; 0(0.00%) untouched conn; 0 (nbr) score; 
-Estimated worst slack/total negative slack<setup>: 25.303ns/0.000ns; real time: 3 secs 
+68(0.03%) conflicts; 0(0.00%) untouched conn; 0 (nbr) score; 
+Estimated worst slack/total negative slack<setup>: 24.418ns/0.000ns; real time: 3 secs 
 
 Info: Initial congestion level at 75.00% usage is 0
 Info: Initial congestion area  at 75.00% usage is 0 (0.00%)
-Phase 5.1 Initial Detailed Routing Complete: Time (s) - CPU Time : 2.55, Real Time : 2.65  |   Memory (MB) - Peak Memory : 132.89, Gain Memory : 27.23  
+Phase 5.1 Initial Detailed Routing Complete: Time (s) - CPU Time : 2.58, Real Time : 2.61  |   Memory (MB) - Peak Memory : 132.48, Gain Memory : 27.28  
 
-Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 132.89 ; gain = 27.23 
+Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 132.48 ; gain = 27.28 
 
 Phase 5.2 Rip-Up and Route 
 
-Start NBR section for normal routing at 19:51:29 11/17/26
+Start NBR section for normal routing at 21:31:47 12/02/26
 Level 4, iteration 1
-3(0.00%) conflicts; 0(0.00%) untouched conn; 0 (nbr) score; 
-Estimated worst slack/total negative slack<setup>: 24.986ns/0.000ns; real time: 3 secs 
+10(0.00%) conflicts; 0(0.00%) untouched conn; 0 (nbr) score; 
+Estimated worst slack/total negative slack<setup>: 24.418ns/0.000ns; real time: 3 secs 
 Level 4, iteration 2
-1(0.00%) conflict; 0(0.00%) untouched conn; 0 (nbr) score; 
-Estimated worst slack/total negative slack<setup>: 24.986ns/0.000ns; real time: 3 secs 
+3(0.00%) conflicts; 0(0.00%) untouched conn; 0 (nbr) score; 
+Estimated worst slack/total negative slack<setup>: 24.418ns/0.000ns; real time: 3 secs 
 Level 4, iteration 3
 1(0.00%) conflict; 0(0.00%) untouched conn; 0 (nbr) score; 
-Estimated worst slack/total negative slack<setup>: 24.986ns/0.000ns; real time: 3 secs 
+Estimated worst slack/total negative slack<setup>: 24.418ns/0.000ns; real time: 3 secs 
 Level 4, iteration 4
 0(0.00%) conflict; 0(0.00%) untouched conn; 0 (nbr) score; 
-Estimated worst slack/total negative slack<setup>: 24.986ns/0.000ns; real time: 3 secs 
-Phase 5.2 Rip-Up and Route Complete: Time (s) - CPU Time : 0.17, Real Time : 0.17  |   Memory (MB) - Peak Memory : 133.14, Gain Memory : 0.25  
+Estimated worst slack/total negative slack<setup>: 24.418ns/0.000ns; real time: 3 secs 
+Phase 5.2 Rip-Up and Route Complete: Time (s) - CPU Time : 0.22, Real Time : 0.24  |   Memory (MB) - Peak Memory : 132.67, Gain Memory : 0.20  
 
-Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 133.14 ; gain = 0.25 
+Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 132.67 ; gain = 0.20 
 
 Phase 5.3 Rip-Up and Reroute for setup timing improvement 
-Phase 5.3 Rip-Up and Reroute for setup timing improvement Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 133.14, Gain Memory : 0.00  
+Phase 5.3 Rip-Up and Reroute for setup timing improvement Complete: Time (s) - CPU Time : 0.00, Real Time : 0.00  |   Memory (MB) - Peak Memory : 132.67, Gain Memory : 0.00  
 
-Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 133.14 ; gain = 0.00 
+Time: cpu = 00:00:03 ; elapsed : 00:00:03 . Memory (MB): peak = 132.67 ; gain = 0.00 
 
 Phase 5.4 Rip-Up and Reroute for hold timing fix 
 
-Start NBR section for setup/hold timing optimization with effort level 3 at 19:51:29 11/17/26
+Start NBR section for setup/hold timing optimization with effort level 3 at 21:31:47 12/02/26
 Changing speed to m;   changing temperature to -40
 Changing speed to 6;   changing temperature to 100
-Phase 5.4 Rip-Up and Reroute for hold timing fix Complete: Time (s) - CPU Time : 0.25, Real Time : 0.24  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 6.88  
+Phase 5.4 Rip-Up and Reroute for hold timing fix Complete: Time (s) - CPU Time : 0.22, Real Time : 0.24  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 7.04  
 
-Time: cpu = 00:00:03 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 6.88 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 7.04 
 
 Phase 5.5 TNS CleanUp 
 
-Start NBR section for post-routing at 19:51:29 11/17/26
-Phase 5.5 TNS CleanUp Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 1.21  
+Start NBR section for post-routing at 21:31:48 12/02/26
+Phase 5.5 TNS CleanUp Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 1.18  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 1.21 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 1.18 
 
 Phase 5.6 Detail Routing Finalization 
 
@@ -421,49 +421,49 @@ End NBR router with 0 unrouted connection(s)
 Changing speed to m;   changing temperature to -40
 Changing speed to 6;   changing temperature to 100
 
-Checksum -- route: 733b0855a8ac4ec343b819ade7b6ce05994297b7
-Phase 5.6 Detail Routing Finalization Complete: Time (s) - CPU Time : 0.52, Real Time : 0.51  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 1.21  
+Checksum -- route: becf8c57685d4bb2c554bdff26d572b718a0b797
+Phase 5.6 Detail Routing Finalization Complete: Time (s) - CPU Time : 0.52, Real Time : 0.50  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 1.17  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 1.21 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 1.17 
 
 
-Phase 5 Detailed Routing Complete: Time (s) - CPU Time : 3.50, Real Time : 3.60  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 34.37  
+Phase 5 Detailed Routing Complete: Time (s) - CPU Time : 3.55, Real Time : 3.61  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 34.52  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 34.37 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 34.52 
 
 Phase 6 Router Finalization 
 Total Router CPU time 3 secs , REAL time: 4 secs 
 Completely routed.
 End of route.  2615 routed (100.00%); 0 unrouted.
-Phase 6 Router Finalization Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 0.58  
+Phase 6 Router Finalization Complete: Time (s) - CPU Time : 0.02, Real Time : 0.02  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 0.41  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 0.58 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 0.41 
 
-Ending Route Design : Time (s) - CPU Time : 4.03, Real Time : 4.13  |   Memory (MB) - Peak Memory : 140.02, Gain Memory : 48.77  
+Ending Route Design : Time (s) - CPU Time : 4.05, Real Time : 4.13  |   Memory (MB) - Peak Memory : 139.71, Gain Memory : 49.30  
 
-Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 140.02 ; gain = 48.77 
+Time: cpu = 00:00:04 ; elapsed : 00:00:04 . Memory (MB): peak = 139.71 ; gain = 49.30 
 
 
  Phase Summary Table: 	
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
 | Phase Name                                             | CPU Time(s) | Wall Time(s) | Peak Memory(MB) | Memory Gain(MB)|
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
-| Phase 1 Build Route Design                             | 0.05        |         0.05 |          113.99 |          27.16 |
-| Phase 2 Design Checks and Routing Setup                | 0.00        |         0.00 |          113.99 |           8.34 |
-| Phase 3 Dedicated Net and Clock Routing                | 0.42        |         0.42 |          120.70 |          15.05 |
-| Phase 3.1 Routing User Constraints                     | 0.30        |         0.29 |          120.70 |          15.05 |
-| Phase 3.2 Dedicated Routing                            | 0.00        |         0.00 |          120.70 |          15.82 |
-| Phase 3.3 Clock Net Routing                            | 0.02        |         0.02 |          120.70 |          20.09 |
-| Phase 3.4 Dedicated Net and Clock Routing Finalization | 0.00        |         0.00 |          120.70 |          18.55 |
-| Phase 4 Pre-Detailed Routing                           | 0.00        |         0.00 |          120.70 |          15.04 |
-| Phase 5 Detailed Routing                               | 3.50        |         3.60 |          140.02 |          34.37 |
-| Phase 5.1 Initial Detailed Routing                     | 2.55        |         2.65 |          132.89 |          27.23 |
-| Phase 5.2 Rip-Up and Route                             | 0.17        |         0.17 |          133.14 |           0.25 |
-| Phase 5.3 Rip-Up and Reroute for setup timing improve* | 0.00        |         0.00 |          133.14 |           0.00 |
-| Phase 5.4 Rip-Up and Reroute for hold timing fix       | 0.25        |         0.24 |          140.02 |           6.88 |
-| Phase 5.5 TNS CleanUp                                  | 0.02        |         0.02 |          140.02 |           1.21 |
-| Phase 5.6 Detail Routing Finalization                  | 0.52        |         0.51 |          140.02 |           1.21 |
-| Phase 6 Router Finalization                            | 0.02        |         0.02 |          140.02 |           0.58 |
+| Phase 1 Build Route Design                             | 0.03        |         0.05 |          114.18 |          27.63 |
+| Phase 2 Design Checks and Routing Setup                | 0.00        |         0.00 |          114.18 |           8.82 |
+| Phase 3 Dedicated Net and Clock Routing                | 0.39        |         0.40 |          120.67 |          15.31 |
+| Phase 3.1 Routing User Constraints                     | 0.28        |         0.29 |          120.67 |          15.31 |
+| Phase 3.2 Dedicated Routing                            | 0.00        |         0.00 |          120.67 |          14.73 |
+| Phase 3.3 Clock Net Routing                            | 0.02        |         0.01 |          120.67 |          20.26 |
+| Phase 3.4 Dedicated Net and Clock Routing Finalization | 0.00        |         0.00 |          120.67 |          19.64 |
+| Phase 4 Pre-Detailed Routing                           | 0.00        |         0.00 |          120.67 |          15.48 |
+| Phase 5 Detailed Routing                               | 3.55        |         3.61 |          139.71 |          34.52 |
+| Phase 5.1 Initial Detailed Routing                     | 2.58        |         2.61 |          132.48 |          27.28 |
+| Phase 5.2 Rip-Up and Route                             | 0.22        |         0.24 |          132.67 |           0.20 |
+| Phase 5.3 Rip-Up and Reroute for setup timing improve* | 0.00        |         0.00 |          132.67 |           0.00 |
+| Phase 5.4 Rip-Up and Reroute for hold timing fix       | 0.22        |         0.24 |          139.71 |           7.04 |
+| Phase 5.5 TNS CleanUp                                  | 0.02        |         0.02 |          139.71 |           1.18 |
+| Phase 5.6 Detail Routing Finalization                  | 0.52        |         0.50 |          139.71 |           1.17 |
+| Phase 6 Router Finalization                            | 0.02        |         0.02 |          139.71 |           0.41 |
 +--------------------------------------------------------+-------------+--------------+-----------------+----------------+
 
 Writing design to file final_project_impl_1_par.dir/5_1.udb ...
@@ -471,7 +471,7 @@ Writing design to file final_project_impl_1_par.dir/5_1.udb ...
 
 PAR_SUMMARY::Run status = Completed
 PAR_SUMMARY::Number of unrouted conns = 0
-PAR_SUMMARY::Estimated worst slack<setup/<ns>> = 28.931
+PAR_SUMMARY::Estimated worst slack<setup/<ns>> = 28.268
 PAR_SUMMARY::Timing score<setup/<ns>> = 0.000
 PAR_SUMMARY::Estimated worst slack<hold/<ns>> = 1.743
 PAR_SUMMARY::Timing score<hold/<ns>> = 0.000
@@ -479,9 +479,9 @@ PAR_SUMMARY::Number of errors = 0
 
 Note: user must run 'timing' for timing closure signoff.
 
-Total CPU  Time: 9 secs 
+Total CPU  Time: 8 secs 
 Total REAL Time: 9 secs 
-Peak Memory Usage: 140.02 MB
+Peak Memory Usage: 139.71 MB
 
 
 par done!
@@ -491,8 +491,8 @@ Copyright (c) 1995 AT&T Corp.   All rights reserved.
 Copyright (c) 1995-2001 Lucent Technologies Inc.  All rights reserved.
 Copyright (c) 2001 Agere Systems   All rights reserved.
 Copyright (c) 2002-2026 Lattice Semiconductor Corporation,  All rights reserved.
-**** CMD par_run - CPU/Elapsed: 0 secs / 10 secs , MEM/Increased: 59.748 Mb/ 0.225 Mb, DATE: 19:51:30 11/17/26
-Thank you for using Radiant. Total CPU/Elapsed time: 0 secs /10 secs 
+**** CMD par_run - CPU/Elapsed: 0 secs / 9 secs , MEM/Increased: 59.949 Mb/ 0.213 Mb, DATE: 21:31:48 12/02/26
+Thank you for using Radiant. Total CPU/Elapsed time: 0 secs /9 secs 
 
 timing -sethld -v 10 -u 10 -endpoints 10 -nperend 1 -sp High-Performance_1.2V -hsp m   -pwrprd -html -rpt "final_project_impl_1.twr" "final_project_impl_1.udb" 
 timing -sethld -v 10 -u 10 -endpoints 10 -nperend 1 -sp High-Performance_1.2V -hsp m -pwrprd -html -rpt final_project_impl_1.twr final_project_impl_1.udb -gui -msgset C:/Users/pclark/Documents/GitHub/final-project/project_fpga/radiant_project/final_project/promote.xml
@@ -524,7 +524,7 @@ Total CPU Time: 1 secs
 Total REAL Time: 2 secs 
 Peak Memory Usage: 108 MB
 
- 1.489729s wall, 1.328125s user + 0.171875s system = 1.500000s CPU (100.7%)
+ 1.495352s wall, 1.437500s user + 0.062500s system = 1.500000s CPU (100.3%)
 
 
 tmcheck -par "final_project_impl_1.par"  
@@ -533,7 +533,7 @@ pnmainc -log pnmain "final_project_impl_1_bit.tcl"
 Loading final_project_impl_1.udb ...
 Loading device for application GENERIC from file 'itpa08.nph' in environment: C:/lscc/radiant/2026.1/ispfpga.
 Package Status:                     Preliminary    Version 1.5.
-Successfully read the udb in 0.00 s.
+Successfully read the udb in 1.00 s.
 
 Performance Hardware Data Status:   Advanced       Version 1.0.
 
@@ -579,8 +579,8 @@ Saving bit stream in "C:/Users/pclark/Documents/GitHub/final-project/project_fpg
 Bitstream generation complete!
 
 Total CPU Time: 0 secs 
-Total REAL Time: 5 secs 
-Peak Memory Usage: 125 MB
+Total REAL Time: 4 secs 
+Peak Memory Usage: 126 MB
 
-**** CMD bit_generate - CPU/Elapsed: 0 secs / 5 secs , MEM/Increased: 59.822 Mb/ 0.205 Mb, DATE: 19:51:39 11/17/26
+**** CMD bit_generate - CPU/Elapsed: 0 secs / 5 secs , MEM/Increased: 60.002 Mb/ 0.205 Mb, DATE: 21:31:57 12/02/26
 Thank you for using Radiant. Total CPU/Elapsed time: 0 secs /5 secs 

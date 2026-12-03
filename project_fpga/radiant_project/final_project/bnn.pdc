@@ -1,0 +1,6 @@
+ldc_set_location -site {34} [get_ports done]
+ldc_set_location -site {43} [get_ports load_weights]
+ldc_set_location -site {36} [get_ports load]
+ldc_set_location -site {42} [get_ports sck]
+ldc_set_location -site {28} [get_ports sdi]
+ldc_set_location -site {38} [get_ports sdo]
