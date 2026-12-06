@@ -6,7 +6,7 @@
 //   - Clock source left at reset (PCLK1 = 80 MHz) instead of HSI16 override
 //   - BRR now computed from PCLK (80 MHz) in the .c
 //   - Added char_out_function-compatible shortcuts uart_putc() / uart_puts()
-//     that target USART2 directly so they can be passed to bitmap_print().
+//     that target USART2 directly so they can be passed to serial_display.
 
 #ifndef STM32L4_USART_H
 #define STM32L4_USART_H
@@ -28,7 +28,7 @@ char readChar(USART_TypeDef * USART);
 void sendString(USART_TypeDef * USART, const char * str);
 int  usartRxReady(USART_TypeDef * USART);   // 1 if a byte is waiting
 
-/* USART2 shortcuts. uart_putc matches char_out_function in bitmap_print.h. */
+/* USART2 shortcuts. uart_putc matches char_out_function in serial_display.h. */
 void uart_putc(char c);
 void uart_puts(const char * s);
 void uart_print_u32(uint32_t v);

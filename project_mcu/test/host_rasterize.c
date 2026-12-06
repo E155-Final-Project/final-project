@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 #include "bitmap.h"
-#include "bitmap_print.h"
+#include "serial_display.h"
 #include "mem_io.h"
 #include "rasterize.h"
 #include "strokes.h" 

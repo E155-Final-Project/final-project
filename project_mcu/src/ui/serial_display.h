@@ -1,29 +1,43 @@
+// serial_display.h
+// Live view on a serial terminal: status, touchpad, prediction and the 28x28 image.
+
 #ifndef SERIAL_DISPLAY_H
 #define SERIAL_DISPLAY_H
 
 #include <stdint.h>
-#include "bitmap_print.h"   // char_out_function
-#include "stroke.h"         // stroke_state_t, stroke_stats_t
+#include "bitmap.h"
+#include "stroke.h"
 
-/* Clear the terminal and hide the cursor; all output goes through out. */
-void serial_display_begin(char_out_function out);
+/* Character output: uart_putc on the MCU, fputc on the laptop. */
+typedef void (*char_out_function)(char c);
 
-/* Show the cursor again. */
-void serial_display_end(void);
+/* One frame of the live ANSI terminal view (22 rows x 72 columns). */
+typedef struct {
+    const int16_t   *delta;             /* touchpad: delta[tx * stride + rx] */
+    uint8_t          stride, n_rx, n_tx;
+    uint32_t         frame, i2c_fps, term_fps;
 
-/* Draw the delta grid as ASCII ('.' off, 'o' low, '#' high) under a header
- * with the frame count and rates. delta[tx * stride + rx], n_rx x n_tx used. */
-void serial_display_delta(const int16_t * delta, uint8_t stride,
-                          uint8_t n_rx, uint8_t n_tx,
-                          uint32_t frame, uint32_t i2c_fps, uint32_t term_fps);
+    stroke_state_t   state;
+    uint8_t          fingers;
+    uint16_t         x, y;
+    stroke_stats_t   stats;
 
-/* Draw the stroke status line under the delta grid: capture state, fingers,
- * finger 1 X/Y, point and stroke counts. If draw_bm, also draw the 28x28
- * bitmap ('#' ink) under a "28x28 <label>" line; otherwise the bitmap already
- * on screen is left alone. Call right after serial_display_delta(). */
-void serial_display_stroke(stroke_state_t state, uint8_t fingers,
-                           uint16_t x, uint16_t y, const stroke_stats_t * st,
-                           const uint64_t bm[BITMAP_WORDS], const char * label,
-                           int draw_bm);
+    int              smoke_pass, smoke_total;   /* smoke_pass < 0: not run */
+    char             pred;                      /* last class character, '-' none */
+    const char      *pred_status;
+    uint32_t         cls_per_s, cls_us;
+    const char      *text;                      /* finished characters */
 
-#endif // SERIAL_DISPLAY_H
+    const uint64_t  *bm;                /* 28x28 image, drawn only when draw_bm */
+    const char      *bm_label;
+    int              draw_bm;
+} serial_frame_t;
+
+void serial_display_begin(char_out_function out);   /* clear screen, hide cursor */
+void serial_display_end(void);                      /* cursor below the view, shown */
+void serial_display_frame(const serial_frame_t *f);
+
+/* Print a 28x28 bitmap, one row per line. */
+void bitmap_print(const uint64_t bm[BITMAP_WORDS], char_out_function out);
+
+#endif
