@@ -1,8 +1,5 @@
 // STM32L432KC_SYSTICK.h
-// SysTick-based millisecond time base.
-//
-// Written for the E155 final project by Haspard Murphy.
-// Call systickInit() AFTER configureClock() so SystemCoreClock is 80 MHz.
+// Millisecond time base. Call systickInit() after configureClock().
 
 #ifndef STM32L4_SYSTICK_H
 #define STM32L4_SYSTICK_H
@@ -17,5 +14,10 @@ uint32_t millis(void);
 
 /* Busy-wait. Uses millis() so it is resistant to preemption. */
 void delay_ms(uint32_t ms);
+
+/* CPU cycles from the DWT counter, for timing things shorter than a ms.
+ * Wraps every ~53 s, so only subtract readings taken close together. */
+#define CYCLES_PER_US 80u
+uint32_t cycles(void);
 
 #endif // STM32L4_SYSTICK_H

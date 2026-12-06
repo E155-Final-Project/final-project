@@ -1,3 +1,6 @@
+// stroke.c
+// Stroke capture state machine: IDLE -> CAPTURING <-> PENDING -> READY.
+
 #include "stroke.h"
 #include "config.h"
 

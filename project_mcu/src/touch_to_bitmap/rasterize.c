@@ -1,18 +1,22 @@
+// rasterize.c
+// Turns the captured stroke points into the 28x28 image, drawn the way the
+// EMNIST training images were: scaled to fit, a soft round brush, then centered.
+
 #include "rasterize.h"
 #include "config.h"
 
 #include <stddef.h>   /* NULL */
 
+#define GRAY_MID 128    // gray at exactly the brush radius
+#define GRAY_MAX 255
 
 /* Canvas size in 1/8-pixel (Q3) units: 28 * 8 = 224. */
 #define CANVAS_Q3   (BITMAP_HEIGHT * RAST_SUB)
 
-/* Centerline span: the ink adds one brush radius on each side, so the
- * centerline gets the target size minus two radii. */
+/* Target size minus the brush radius on each side */
 #define SPAN_Q3     (RAST_TARGET_PX * RAST_SUB - 2 * RAST_INK)
 
-/* Gray falloff: 128 exactly at the ink radius, about one pixel of soft edge.
- * gray = 128 + 127 * (R^2 - d^2) / EDGE, clamped to 0..255 */
+/* Soft edge: gray is GRAY_MID at the brush radius, fading over about a pixel */
 #define R2          (RAST_INK * RAST_INK)
 #define EDGE        (2 * RAST_INK * RAST_SUB)
 /* Past this distance the gray is 0, so the brush stops looking. */
@@ -107,8 +111,7 @@ static void to_q3(const xform_t *t, const stroke_pt_t *p, int32_t *qx, int32_t *
     *qy = t->off_y + sy;
 }
 
-/* Stamp the round brush centered at (qx, qy), in 1/8 pixels.
- * Each pixel keeps the darkest gray any stamp has given it. */
+/* Stamp the brush at (qx, qy); each pixel keeps its darkest gray */
 static void stamp(int32_t qx, int32_t qy)
 {
     int32_t c0 = (qx - REACH_Q3) / RAST_SUB, c1 = (qx + REACH_Q3) / RAST_SUB;
@@ -123,8 +126,8 @@ static void stamp(int32_t qx, int32_t qy)
             /* Pixel centers sit at the middle of each 8x8 block. */
             int32_t dx = c * RAST_SUB + RAST_SUB / 2 - qx;
             int32_t dy = r * RAST_SUB + RAST_SUB / 2 - qy;
-            int32_t g  = 128 + 127 * (R2 - (dx * dx + dy * dy)) / EDGE;
-            if (g > 255) g = 255;
+            int32_t g  = GRAY_MID + (GRAY_MAX - GRAY_MID) * (R2 - (dx * dx + dy * dy)) / EDGE;
+            if (g > GRAY_MAX) g = GRAY_MAX;
             if (g > gray[r][c]) {
                 gray[r][c] = (uint8_t)g;
             }
@@ -132,8 +135,7 @@ static void stamp(int32_t qx, int32_t qy)
     }
 }
 
-/* Bresenham from (x0, y0) to (x1, y1) in 1/8-pixel steps, stamping as it goes.
- * The last point is stamped too, so a one-point stroke still leaves a dot. */
+/* Bresenham line, stamping every step including the last (so a tap leaves a dot) */
 static void draw_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
     int32_t dx = (x1 > x0) ? x1 - x0 : x0 - x1;
@@ -219,8 +221,8 @@ int rasterize(const stroke_pt_t *pts, uint16_t n,
     /* EMNIST centering: the box starts at floor((29 - size) / 2). */
     int h  = bot - top + 1;
     int w  = right - left + 1;
-    int dr = (29 - h) / 2 - top;
-    int dc = (29 - w) / 2 - left;
+    int dr = (BITMAP_WIDTH + 1 - h) / 2 - top;
+    int dc = (BITMAP_HEIGHT + 1 - w) / 2 - left;
 
     uint16_t ink = 0;
     for (int r = top; r <= bot; r++) {

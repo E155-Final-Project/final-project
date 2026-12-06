@@ -1,65 +1,41 @@
 // IQS5xx.h
-// IQS5xx B000 firmware header (IQS550 / IQS572 / IQS525)
-// Updated to the current IQS5xx-B000 datasheet.
-//
-// Notes:
-//   - All register addresses are 16-bit, sent high byte first.
-//   - Multi-byte values are stored high byte first.
-//   - E2 = part of the stored (non-volatile) configuration, loaded at boot.
-//     Writes over I2C change the live copy only and are lost on reset.
+// IQS5xx-B000 register map. Addresses and values are 16-bit, high byte first.
+// E2 registers are the boot config; I2C writes only last until reset.
 
-#ifndef __IQS5XX_H
-#define __IQS5XX_H
+#ifndef IQS5XX_H
+#define IQS5XX_H
 
+#include <stdint.h>
 
-//*****************************************************************************
-//
-//! ----------------------    IQS5xx-B000 I2C / DEVICE CONSTANTS     ----------
-//
-//*****************************************************************************
+// ---- I2C and device constants ----
 
-#define IQS5xx_ADDR				0x74	// 7-bit I2C address
-#define IQS5xx_ADDR_W			0xE8
-#define IQS5xx_ADDR_R			0xE9
+#define IQS5XX_ADDR				0x74	// 7-bit I2C address
+#define IQS5XX_ADDR_W			0xE8
+#define IQS5XX_ADDR_R			0xE9
 #define END_WINDOW				0xEEEE	// write any 1 byte here, then STOP, to close the comms window
-//
-//! ProductNumber values
-//
+// ProductNumber values
 #define IQS550_PRODUCT_NUM		40
 #define IQS572_PRODUCT_NUM		58
 #define IQS525_PRODUCT_NUM		52
 #define B000_PROJECT_NUM		15
-//
-//! BLStatus values
-//
+// BLStatus values
 #define BL_AVAILABLE			0xA5
 #define BL_NOT_AVAILABLE		0xEE
 
+// ---- Bit definitions ----
 
-//*****************************************************************************
-//
-//! ----------------------    IQS5xx-B000 BIT DEFINITIONS     -----------------
-//
-//*****************************************************************************
-
-//
-//! GestureEvents0 bit definitions
-//
+// GestureEvents0 bit definitions
 #define SWIPE_Y_NEG				0x20
 #define SWIPE_Y_POS				0x10
 #define SWIPE_X_POS				0x08
 #define SWIPE_X_NEG				0x04
 #define TAP_AND_HOLD			0x02
 #define SINGLE_TAP				0x01
-//
-//! GesturesEvents1 bit definitions
-//
+// GesturesEvents1 bit definitions
 #define ZOOM					0x04
 #define SCROLL					0x02
 #define TWO_FINGER_TAP			0x01
-//
-//! SystemInfo0 bit definitions
-//
+// SystemInfo0 bit definitions
 #define	SHOW_RESET				0x80
 #define	ALP_REATI_OCCURRED		0x40
 #define	ALP_ATI_ERROR			0x20
@@ -69,26 +45,20 @@
 #define CHARGING_MODE_1			0x02
 #define	CHARGING_MODE_0			0x01
 #define CHARGING_MODE_MASK		0x07
-//
-//! SystemInfo0 CHARGING_MODE values (also used by SystemControl0 MODE_SELECT)
-//
+// SystemInfo0 CHARGING_MODE values (also used by SystemControl0 MODE_SELECT)
 #define MODE_ACTIVE				0x00
 #define MODE_IDLE_TOUCH			0x01
 #define MODE_IDLE				0x02
 #define MODE_LP1				0x03
 #define MODE_LP2				0x04
-//
-//! SystemInfo1 bit definitions
-//
+// SystemInfo1 bit definitions
 #define	SWITCH_STATE			0x20
 #define	SNAP_TOGGLE				0x10
 #define	RR_MISSED				0x08
 #define	TOO_MANY_FINGERS		0x04
 #define PALM_DETECT				0x02
 #define	TP_MOVEMENT				0x01
-//
-//! SystemControl0 bit definitions
-//
+// SystemControl0 bit definitions
 #define ACK_RESET				0x80
 #define AUTO_ATI				0x20
 #define ALP_RESEED				0x10
@@ -97,14 +67,10 @@
 #define MODE_SELECT_1			0x02
 #define MODE_SELECT_0			0x01
 #define MODE_SELECT_MASK		0x07
-//
-//! SystemControl1 bit definitions
-//
+// SystemControl1 bit definitions
 #define IQS_RESET				0x02	// was RESET; renamed to avoid CMSIS FlagStatus clash
 #define SUSPEND					0x01
-//
-//! SystemConfig0 bit definitions
-//
+// SystemConfig0 bit definitions
 #define MANUAL_CONTROL			0x80
 #define SETUP_COMPLETE			0x40
 #define WDT_ENABLE				0x20
@@ -113,9 +79,7 @@
 #define REATI					0x04
 #define SW_INPUT_SELECT			0x02	// was IO_WAKEUP_SELECT
 #define SW_INPUT				0x01	// was IO_WAKE
-//
-//! SystemConfig1 bit definitions
-//
+// SystemConfig1 bit definitions
 #define PROX_EVENT				0x80
 #define TOUCH_EVENT				0x40
 #define SNAP_EVENT				0x20
@@ -124,23 +88,17 @@
 #define TP_EVENT				0x04
 #define GESTURE_EVENT			0x02
 #define EVENT_MODE				0x01
-//
-//! FilterSettings0 bit definitions
-//
+// FilterSettings0 bit definitions
 #define ALP_COUNT_FILTER		0x08
 #define IIR_SELECT				0x04
 #define MAV_FILTER				0x02
 #define IIR_FILTER				0x01
-//
-//! ALPChannelSetup0 bit definitions
-//
+// ALPChannelSetup0 bit definitions
 #define CHARGE_TYPE				0x80
 #define RX_GROUP				0x40
 #define PROX_REV				0x20
 #define ALP_ENABLE				0x10
-//
-//! RxToTx bit definitions (IQS525 / IQS572)
-//
+// RxToTx bit definitions (IQS525 / IQS572)
 #define RX7_TX2					0x80
 #define RX6_TX3					0x40
 #define RX5_TX4					0x20
@@ -149,22 +107,16 @@
 #define RX2_TX7					0x04
 #define RX1_TX8					0x02
 #define RX0_TX9					0x01
-//
-//! HardwareSettingsA bit definitions
-//
+// HardwareSettingsA bit definitions
 #define ND_ENABLE				0x20
 #define RX_FLOAT				0x04
-//
-//! HardwareSettingsB bit definitions
-//
+// HardwareSettingsB bit definitions
 #define CK_FREQ_2				0x40
 #define CK_FREQ_1				0x20
 #define CK_FREQ_0				0x10
 #define ANA_DEAD_TIME			0x02
 #define INCR_PHASE				0x01
-//
-//! HardwareSettingsC bit definitions
-//
+// HardwareSettingsC bit definitions
 #define STAB_TIME_1				0x80
 #define STAB_TIME_0				0x40
 #define OPAMP_BIAS_1			0x20
@@ -173,43 +125,31 @@
 #define VTRIP_2					0x04
 #define VTRIP_1					0x02
 #define VTRIP_0					0x01
-//
-//! HardwareSettingsD bit definitions
-//
+// HardwareSettingsD bit definitions
 #define UPLEN_2					0x40
 #define UPLEN_1					0x20
 #define UPLEN_0					0x10
 #define PASSLEN_2				0x04
 #define PASSLEN_1				0x02
 #define PASSLEN_0				0x01
-//
-//! XYConfig0 bit definitions
-//
+// XYConfig0 bit definitions
 #define PALM_REJECT				0x08
 #define SWITCH_XY_AXIS			0x04
 #define FLIP_Y					0x02
 #define FLIP_X					0x01
-//
-//! SFGestureEnable bit definitions
-//
+// SFGestureEnable bit definitions
 #define SWIPE_Y_MINUS_EN		0x20
 #define SWIPE_Y_PLUS_EN			0x10
 #define SWIPE_X_PLUS_EN			0x08
 #define SWIPE_X_MINUS_EN		0x04
 #define TAP_AND_HOLD_EN			0x02
 #define SINGLE_TAP_EN			0x01
-//
-//! MFGestureEnable bit definitions
-//
+// MFGestureEnable bit definitions
 #define ZOOM_EN					0x04
 #define SCROLL_EN				0x02
 #define TWO_FINGER_TAP_EN		0x01
 
-//*****************************************************************************
-//
-//! ------------------    IQS5xx-B000 MEMORY MAP REGISTERS    ------------------
-//
-//*****************************************************************************
+// ---- Memory map registers ----
 
 /******************** DEVICE INFO REGISTERS ***************************/
 #define ProductNumber_adr		0x0000	//(READ)			//2 BYTES;
@@ -349,28 +289,25 @@
 /******************** UNIQUE ID ***************************/
 #define	UniqueID_adr			0xF000	//(READ)			//12 BYTES;
 
+#define IQS5XX_MAX_RX          10      // the IQS550 grid is up to 10 Rx x 15 Tx
+#define IQS5XX_MAX_TX          15
+#define IQS5XX_BOOT_TIMEOUT_MS 500     // reset to first RDY
 
-// Prototype functions
+// Register access. Only valid inside a comms window (RDY high).
+int  iqs5xx_read(uint16_t address, uint8_t *data, uint16_t n);
+int  iqs5xx_write(uint16_t address, uint16_t data);
 
-#include <stdint.h>
+// Reset the chip, set it up for fast streaming. Returns an I2C_* code.
+int  iqs5xx_init(void);
+void iqs5xx_reset(void);
 
-int  read_IQS5xx(uint16_t address, uint8_t * data, uint16_t n);
-int  write_IQS5xx(uint16_t address, uint16_t data);
-int  wait_rdy_IQS5xx(uint32_t timeout_ms);
-int  end_window_IQS5xx(void);
-int  init_IQS5xx(void);
-void reset_IQS5xx(void);
+// One frame: wait for RDY, read, then close the window.
+int  iqs5xx_wait_rdy(uint32_t timeout_ms);
+int  iqs5xx_read_delta(int16_t delta[IQS5XX_MAX_TX][IQS5XX_MAX_RX]);
+int  iqs5xx_read_xy(uint8_t *fingers, uint16_t *x, uint16_t *y);   // x, y only valid with fingers > 0
+int  iqs5xx_end_window(void);
 
-// Channel grid: the IQS550 supports up to 10 Rx x 15 Tx.
-#define IQS5xx_MAX_RX  10
-#define IQS5xx_MAX_TX  15
-
-// Pad size (TotalRx, TotalTx) read during init_IQS5xx().
-void size_IQS5xx(uint8_t * n_rx, uint8_t * n_tx);
-// Read every channel's delta into delta[tx][rx]. Call inside a comms window.
-int  read_delta_IQS5xx(int16_t delta[IQS5xx_MAX_TX][IQS5xx_MAX_RX]);
-// Number of fingers and finger 1's absolute X/Y. Call inside a comms window.
-// x and y are only meaningful when *fingers > 0.
-int  read_xy_IQS5xx(uint8_t * fingers, uint16_t * x, uint16_t * y);
+// Pad size found during iqs5xx_init().
+void iqs5xx_size(uint8_t *n_rx, uint8_t *n_tx);
 
 #endif

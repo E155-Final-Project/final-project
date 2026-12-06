@@ -45,7 +45,7 @@
       target_reset_script="Reset();" />
     <configuration
       Name="Debug"
-      c_user_include_directories="$(ProjectDir)/src/app;$(ProjectDir)/src/capture;$(ProjectDir)/src/raster;$(ProjectDir)/src/fpga;$(ProjectDir)/src/ui;$(ProjectDir)/src/tests;$(ProjectDir)/lib" />
+      c_user_include_directories="$(ProjectDir)/src/app;$(ProjectDir)/src/touchpad;$(ProjectDir)/src/touch_to_bitmap;$(ProjectDir)/src/fpga;$(ProjectDir)/src/ui;$(ProjectDir)/src/tests;$(ProjectDir)/lib" />
     <folder Name="CMSIS Files">
       <file file_name="STM32L4xx/Device/Include/stm32l4xx.h" />
       <file file_name="STM32L4xx/Device/Source/system_stm32l4xx.c">
@@ -56,8 +56,6 @@
       </file>
     </folder>
     <folder Name="lib">
-      <file file_name="IQS5xx.c" />
-      <file file_name="IQS5xx.h" />
       <file file_name="lib/pins.h" />
       <file file_name="lib/STM32L432KC.h" />
       <file file_name="lib/STM32L432KC_EXTI.c" />
@@ -87,22 +85,23 @@
         <file file_name="src/app/config.h" />
         <file file_name="src/app/main.c" />
       </folder>
-      <folder Name="capture">
-        <file file_name="src/capture/stroke.c" />
-        <file file_name="src/capture/stroke.h" />
+      <folder Name="touch_to_bitmap">
+        <file file_name="src/touch_to_bitmap/bitmap.c" />
+        <file file_name="src/touch_to_bitmap/bitmap.h" />
+        <file file_name="src/touch_to_bitmap/rasterize.c" />
+        <file file_name="src/touch_to_bitmap/rasterize.h" />
+        <file file_name="src/touch_to_bitmap/stroke.c" />
+        <file file_name="src/touch_to_bitmap/stroke.h" />
+      </folder>
+      <folder Name="touchpad">
+        <file file_name="src/touchpad/IQS5xx.c" />
+        <file file_name="src/touchpad/IQS5xx.h" />
       </folder>
       <folder Name="fpga">
         <file file_name="src/fpga/fpga_link.c" />
         <file file_name="src/fpga/fpga_link.h" />
-        <file file_name="src/fpga/fpga_port.h" />
-        <file file_name="src/fpga/fpga_port_stm32.c" />
         <file file_name="src/fpga/weights.c" />
         <file file_name="src/fpga/weights.h" />
-      </folder>
-      <folder Name="raster">
-        <file file_name="src/raster/bitmap.h" />
-        <file file_name="src/raster/rasterize.c" />
-        <file file_name="src/raster/rasterize.h" />
       </folder>
       <folder Name="tests">
         <file file_name="src/tests/mcu_tests.c" />
@@ -113,16 +112,10 @@
         <file file_name="src/tests/strokes_mcu.h" />
       </folder>
       <folder Name="ui">
-        <file file_name="src/ui/bitmap_print.c" />
-        <file file_name="src/ui/bitmap_print.h" />
         <file file_name="src/ui/classes.c" />
         <file file_name="src/ui/classes.h" />
-        <file file_name="src/ui/live_view.c" />
-        <file file_name="src/ui/live_view.h" />
         <file file_name="src/ui/serial_display.c" />
         <file file_name="src/ui/serial_display.h" />
-        <file file_name="src/ui/ui.c" />
-        <file file_name="src/ui/ui.h" />
       </folder>
     </folder>
     <folder Name="System Files">
