@@ -7,12 +7,12 @@
 //   3. Blank image: send 104 zero bytes, the class must read back as 0xFF.
 // SPI mode 0, 5 MHz, LSB first. Predictions go to +PRED_FILE.
 //
-// Run from BNN/ with: make sim TB=tb_bnn_spi VEC=smoke VSIM_FLAGS="-L iCE40UP"
+// Run from BNN/ with: make sim TB=BNN_top_tb VEC=smoke VSIM_FLAGS="-L iCE40UP"
 // The library is needed for HSOSC, SP256K and SB_RAM256x16.
 // Sending the weights is about 195 ms of simulated time, so +N=<images>
 // limits how many images run (default: all in the vector set).
 
-module tb_bnn_spi;
+module BNN_top_tb;
 
     import BNN_params::*;
     localparam bnn_params_t P = BNN_PARAMS;
@@ -31,11 +31,12 @@ module tb_bnn_spi;
     localparam real TIMEOUT  = 5_000_000.0;          // 5 ms, one inference is about 0.35 ms
 
     // ---- DUT ----
-    logic sck = 0, sdi = 0, load = 0, load_weights = 0;
-    logic sdo, done;
+    logic sck = 0, sdi = 0, load = 0, load_weights = 0, final_char = 0;
+    logic sdo, done, cs_n_b, sck_b, sdo_b;
 
     BNN_top dut (.sck(sck), .sdi(sdi), .sdo(sdo), .load(load),
-                 .load_weights(load_weights), .done(done));
+                 .load_weights(load_weights), .final_char(final_char), .done(done),
+                 .cs_n_b(cs_n_b), .sck_b(sck_b), .sdo_b(sdo_b));
 
     // ---- golden data ----
     logic [63:0] w_exp    [0:N_WEIGHT_WORDS-1];
@@ -76,9 +77,9 @@ module tb_bnn_spi;
         $readmemh({mem_dir, "/l2_weights.mem"}, w_exp, L2_BASE, L3_BASE - 1);
         $readmemh({mem_dir, "/l3_weights.mem"}, w_exp, L3_BASE, N_WEIGHT_WORDS - 1);
         // threshold ROMs: load them from MEM_DIR, whatever the working directory is
-        $readmemh({mem_dir, "/l0_thresh.mem"}, dut.memory.thresh_rom.l0_rom);
-        $readmemh({mem_dir, "/l1_thresh.mem"}, dut.memory.thresh_rom.l1_rom);
-        $readmemh({mem_dir, "/l2_thresh.mem"}, dut.memory.thresh_rom.l2_rom);
+        $readmemh({mem_dir, "/l0_thresh.mem"}, dut.mem.thresh_rom.l0_rom);
+        $readmemh({mem_dir, "/l1_thresh.mem"}, dut.mem.thresh_rom.l1_rom);
+        $readmemh({mem_dir, "/l2_thresh.mem"}, dut.mem.thresh_rom.l2_rom);
         $readmemh({vec_dir, "/inputs.mem"},     inputs);
         $readmemh({vec_dir, "/expected.mem"},   expected);
 
@@ -97,6 +98,7 @@ module tb_bnn_spi;
                 send_byte(w_exp[k][8*b +: 8]);
         #1000 load = 0;
         #1000 load_weights = 0;
+        final_char = 1;                 // every image after this also goes out to FPGA_B
         #1000;
 
         // 2. images
