@@ -3,7 +3,7 @@
 // BNN testbench: memory + BNN_core, no SPI.
 //   1. Load every weight word through memory's load port.
 //   2. For each image: hold the core in reset, load the 13 image words,
-//      release the core, wait for done, write class_out to +PRED_FILE.
+//      release the core, wait for done, write best_class to +PRED_FILE.
 //
 // Run from BNN/ with: make sim VEC=smoke   (or VEC=full for all 18,800 images)
 // Needs the Radiant iCE40UP library (VSIM_FLAGS="-L iCE40UP") for SP256K and SB_RAM256x16.
@@ -34,7 +34,7 @@ module tb_bnn;
     logic  [9:0] neuron;
     logic [13:0] weight_addr;
     logic        act_bit, act_we, done;
-    logic  [7:0] class_out;
+    logic  [7:0] best_class;
 
     always #10 clk = ~clk;
 
@@ -49,7 +49,7 @@ module tb_bnn;
         .clk(clk), .reset(core_reset), .done(done),
         .data_in(data_in), .weight(weight), .thresh(thresh),
         .word(word), .layer(layer), .neuron(neuron),
-        .weight_addr(weight_addr), .class_out(class_out),
+        .weight_addr(weight_addr), .best_class(best_class),
         .act_bit(act_bit), .act_we(act_we));
 
     // ---- golden data ----
@@ -120,10 +120,10 @@ module tb_bnn;
             end
             if (!done) $error("img %0d: done never rose", i);
 
-            $fdisplay(fd, "%0d", class_out);
-            if (class_out !== expected[i]) begin
+            $fdisplay(fd, "%0d", best_class);
+            if (best_class !== expected[i]) begin
                 if (mismatches < 10)
-                    $display("img %0d: class %0d, expected %0d", i, class_out, expected[i]);
+                    $display("img %0d: class %0d, expected %0d", i, best_class, expected[i]);
                 mismatches++;
             end
             if (i % 1000 == 999) $display("%0d / %0d images, %0d mismatches", i + 1, N_IMAGES, mismatches);

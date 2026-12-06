@@ -2,14 +2,15 @@ module BNN_core #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS)
 	input logic clk, reset,		// control signals
 	output logic done,
 	
-	input logic [63:0] data_in, weight,
-	input logic  [9:0] thresh,
+	input logic [63:0]  data_in, weight,
+	input logic  [9:0]  thresh,
 	output logic [4:0]  word,
 	output logic [1:0]  layer,
 	output logic [9:0]  neuron,
 	output logic [13:0] weight_addr,
-	output logic [7:0]  class_out,
-	output logic        act_bit, act_we
+	output logic [7:0]  best_class,
+	output logic        act_bit, act_we,
+	output logic [P.NUM_CLASSES-1:0][9:0] class_counts //   popcount of each class, class 0 in [0]
 	);
 
 	// Layer Calculation
@@ -38,7 +39,7 @@ module BNN_core #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS)
 			weight_addr <= 0;
 			neuron <= 0;
 			layer <= 0;
-			sum <= 0; best <= 0; class_out <= 0; done <= 0;
+			sum <= 0; best <= 0; best_class <= 0; done <= 0;
 		end
 		else if (!done) begin // cycle through words
 			if (!last_word) begin
@@ -51,8 +52,10 @@ module BNN_core #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS)
 				sum  <= 0;
 				if (last_layer && sum_next > best) begin 
 					best      <= sum_next;
-					class_out <= neuron[7:0];
+					best_class <= neuron[7:0];
 				end
+				// keep track of the count of each class
+				if (last_layer) class_counts <= {sum_next, class_counts[P.NUM_CLASSES-1:1]};
 				if (!last_neuron)
 					neuron <= neuron + 10'd1;
 				else begin // end of layer

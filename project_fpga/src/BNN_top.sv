@@ -12,14 +12,16 @@ module BNN_top #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS) 
 	logic clk;
 	HSOSC #(.CLKHF_DIV(2'b10)) hf_osc (.CLKHFPU(1'b1), .CLKHFEN(1'b1), .CLKHF(clk));
 
-	// SPI: recieves 64-bit words, sends back the class
+	// SPI: recieves 64-bit words, sends back the best class and the 47 class counts
 	logic [63:0] spi_word;
 	logic        word_half;
-	logic [7:0]  class_out;
+	logic [7:0]  best_class;
+	logic [P.NUM_CLASSES-1:0][9:0] class_counts;
 
-	BNN_spi BNN_spi(
+	BNN_spi #(.P(P)) BNN_spi(
 		.sck(sck), .sdi(sdi), .load(load), .sdo(sdo), .done(done),
-		.word(spi_word), .word_half(word_half), .class_out(class_out));
+		.word(spi_word), .word_half(word_half),
+		.best_class(best_class), .class_counts(class_counts));
 
 	// bring word_half, load and load_weights into clk
 	logic [2:0] half_s, load_s;
@@ -58,7 +60,7 @@ module BNN_top #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS) 
 		.clk(clk), .reset(core_reset), .done(done),
 		.data_in(data_in), .weight(weight), .thresh(thresh),
 		.word(word_idx), .layer(layer), .neuron(neuron),
-		.weight_addr(weight_addr), .class_out(class_out),
-		.act_bit(act_bit), .act_we(act_we));
+		.weight_addr(weight_addr), .best_class(best_class),
+		.act_bit(act_bit), .act_we(act_we), .class_counts(class_counts));
 
 endmodule
