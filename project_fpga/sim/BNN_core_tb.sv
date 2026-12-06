@@ -8,7 +8,7 @@
 // Run from BNN/ with: make sim VEC=smoke   (or VEC=full for all 18,800 images)
 // Needs the Radiant iCE40UP library (VSIM_FLAGS="-L iCE40UP") for SP256K and SB_RAM256x16.
 
-module tb_bnn;
+module BNN_core_tb;
 
     import BNN_params::*;
     localparam bnn_params_t P = BNN_PARAMS;
@@ -38,14 +38,14 @@ module tb_bnn;
 
     always #10 clk = ~clk;
 
-    memory #(.P(P)) mem (
+    memory #(.PARAMS(P)) mem (
         .clk(clk),
         .new_word(new_word), .load_start(load_start), .load_weights(load_weights), .load_data(load_data),
         .weight_addr(weight_addr), .layer(layer), .word(word), .neuron(neuron),
         .act_bit(act_bit), .act_we(act_we),
         .weight(weight), .thresh(thresh), .activations(data_in));
 
-    BNN_core #(.P(P)) core (
+    BNN_core #(.PARAMS(P)) core (
         .clk(clk), .reset(core_reset), .done(done),
         .data_in(data_in), .weight(weight), .thresh(thresh),
         .word(word), .layer(layer), .neuron(neuron),
@@ -86,9 +86,9 @@ module tb_bnn;
         $readmemh({mem_dir, "/l2_weights.mem"}, w_exp, L2_BASE, L3_BASE - 1);
         $readmemh({mem_dir, "/l3_weights.mem"}, w_exp, L3_BASE, N_WEIGHT_WORDS - 1);
         // threshold ROMs: load them from MEM_DIR, whatever the working directory is
-        $readmemh({mem_dir, "/l0_thresh.mem"}, mem.thresh_rom.l0_thresh_rom.mem);
-        $readmemh({mem_dir, "/l1_thresh.mem"}, mem.thresh_rom.l1_thresh_rom.mem);
-        $readmemh({mem_dir, "/l2_thresh.mem"}, mem.thresh_rom.l2_thresh_rom.mem);
+        $readmemh({mem_dir, "/l0_thresh.mem"}, mem.thresh_rom.l0_rom);
+        $readmemh({mem_dir, "/l1_thresh.mem"}, mem.thresh_rom.l1_rom);
+        $readmemh({mem_dir, "/l2_thresh.mem"}, mem.thresh_rom.l2_rom);
         $readmemh({vec_dir, "/inputs.mem"},     inputs);
         $readmemh({vec_dir, "/expected.mem"},   expected);
 

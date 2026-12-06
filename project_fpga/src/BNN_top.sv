@@ -49,14 +49,14 @@ module BNN_top #(parameter BNN_params::bnn_params_t P = BNN_params::BNN_PARAMS) 
 	logic [13:0] weight_addr;
 	logic        act_bit, act_we;
 
-	memory #(.P(P)) memory(
+	memory #(.PARAMS(P)) memory(
 		.clk(clk),
 		.new_word(new_word), .load_start(load_start), .load_weights(lw_s[1]), .load_data(spi_word),
 		.weight_addr(weight_addr), .layer(layer), .word(word_idx), .neuron(neuron),
 		.act_bit(act_bit), .act_we(act_we),
 		.weight(weight), .thresh(thresh), .activations(data_in));
 
-	BNN_core #(.P(P)) BNN_core(
+	BNN_core #(.PARAMS(P)) BNN_core(
 		.clk(clk), .reset(core_reset), .done(done),
 		.data_in(data_in), .weight(weight), .thresh(thresh),
 		.word(word_idx), .layer(layer), .neuron(neuron),

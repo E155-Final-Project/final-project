@@ -67,6 +67,6 @@ Class indices are 0 to 9 for digits, 10 to 35 for A to Z, and 36 to 46 for a, b,
 
 Git doesn't preserve timestamps, so on a fresh clone `make vectors` or `make sim` may decide `mem/` is out of date and regenerate it. The output is identical, but it's slow the first time.
 
-`make sim` runs the RTL against the vectors in Questa. It needs `tb_bnn.sv` in `../project_fpga/sim`, which doesn't exist yet. See the top of the `Makefile` for the full flow.
+`make sim` runs the RTL against the vectors in Questa. The default testbench is `BNN_core_tb.sv` in `../project_fpga/sim`; pick another with `TB=`. See the top of the `Makefile` for the full flow.
 
 `src/train_best.py` is the experimental trainer used for the wider model search. The saved model came from `src/bnn_emnist.py`.

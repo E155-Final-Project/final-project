@@ -1,6 +1,5 @@
-// All four iCE40UP5K SPRAM blocks side by side: 16,384 x 64 bit (1 Mbit).
-// Uses the Radiant primitive SP256K (iCEcube2/yosys call it SB_SPRAM256KA).
-// Reads take one clock. SPRAM contents are not set by the bitstream.
+// SPRAM_1024KB.sv
+// All four SPRAM blocks side by side: 16,384 x 64 bits. Reads take one clock.
 module SPRAM_1024KB (
     input  logic        clk,
     input  logic        wren,      // 1 = write, 0 = read

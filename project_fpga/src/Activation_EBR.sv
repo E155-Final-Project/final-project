@@ -1,4 +1,7 @@
+// Activation_EBR.sv
 // Activation buffer for BNN_core: the input image and each hidden layer's output.
+// Ping-pong: each layer reads one half and writes the other.
+
 module Activation_EBR (
     input  logic        clk,
 
@@ -21,7 +24,7 @@ module Activation_EBR (
     assign rd_half = ~layer[0];   // even layers read top, odd layers read bottom
     assign wr_half =  layer[0];   // and write the other half
 
-    // Write Port
+    // write port
     logic [3:0]  we;       // one per EBR block
     logic [7:0]  waddr;
     logic [15:0] mask;     // 1 = write this bit, shared by all four blocks
@@ -41,7 +44,7 @@ module Activation_EBR (
             wdata = {64{act_bit}};
         end
 
-    // Read Port
+    // read port
     logic [7:0] raddr;
     assign raddr = {rd_half, 3'b000, word[3:0]};
 
@@ -82,37 +85,6 @@ module Activation_EBR (
         .wdata(wdata[63:48]),
         .raddr(raddr),
         .rdata(activations[63:48])
-    );
-
-endmodule
-
-
-// One iCE40 EBR block, instantiated directly as SB_RAM256x16 so it is sure to
-// map to block RAM. Separate write and read ports, registered read.
-// The mask on this wrapper is active high (1 = write this bit). SB_RAM256x16's
-// MASK is the opposite (1 = don't write this bit), so it is inverted here.
-module EBR_256x16 (
-    input  logic        clk,
-    input  logic        we,
-    input  logic [7:0]  waddr,
-    input  logic [15:0] mask,
-    input  logic [15:0] wdata,
-    input  logic [7:0]  raddr,
-    output logic [15:0] rdata
-);
-
-    SB_RAM256x16 ram256x16_inst (
-        .RDATA(rdata),
-        .RADDR(raddr),
-        .RCLK (clk),
-        .RCLKE(1'b1),
-        .RE   (1'b1),
-        .WADDR(waddr),
-        .WCLK (clk),
-        .WCLKE(1'b1),
-        .WDATA(wdata),
-        .WE   (we),
-        .MASK (~mask)
     );
 
 endmodule

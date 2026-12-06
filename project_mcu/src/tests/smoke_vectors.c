@@ -1,6 +1,6 @@
 /* Smoke vectors for the on-board FPGA test: the 16 images in
  * BNN/vectors/smoke/inputs.mem and their classes from expected.mem.
- * Same data as Pierce's tb_bnn_spi.sv, so a board run is checked the same way. */
+ * Same data as Pierce's BNN_top_tb.sv, so a board run is checked the same way. */
 #include "smoke_vectors.h"
 
 const uint64_t SMOKE_IMAGES[SMOKE_N][BITMAP_WORDS] = {

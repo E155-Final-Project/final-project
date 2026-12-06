@@ -18,10 +18,13 @@
         <Source name="../../src/BNN_top.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog" top_module="BNN_top"/>
         </Source>
-        <Source name="../../src/EBR.sv" type="Verilog" type_short="Verilog">
+        <Source name="../../src/BNN_thresh.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>
         </Source>
-        <Source name="../../src/Memory.sv" type="Verilog" type_short="Verilog">
+        <Source name="../../src/EBR_256x16.sv" type="Verilog" type_short="Verilog">
+            <Options VerilogStandard="System Verilog"/>
+        </Source>
+        <Source name="../../src/memory.sv" type="Verilog" type_short="Verilog">
             <Options VerilogStandard="System Verilog"/>
         </Source>
         <Source name="../../src/popcount.sv" type="Verilog" type_short="Verilog">

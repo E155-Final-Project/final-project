@@ -12,7 +12,7 @@
 //
 // Run with the working directory set to BNN/vectors/smoke.
 
-module activation_tb;
+module Activation_EBR_tb;
 
     localparam int N_IMAGES = 16;
     localparam int IN_WORDS = 13;

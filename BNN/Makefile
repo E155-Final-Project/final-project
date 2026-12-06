@@ -67,7 +67,7 @@ GEN   := mem/bnn_params.svh
 # --- Simulation (Questa) --------------------------------------------------
 RTL_DIR    ?= ../project_fpga/src
 TB_DIR     ?= ../project_fpga/sim
-TB         ?= tb_bnn
+TB         ?= BNN_core_tb
 RTL_SRCS   ?= $(RTL_DIR)/BNN_params.sv $(filter-out $(RTL_DIR)/tb_% $(RTL_DIR)/BNN_params.sv,$(wildcard $(RTL_DIR)/*.sv))  # package first
 TB_SRCS    ?= $(TB_DIR)/$(TB).sv
 # QUESTA_BIN: e.g. C:/lscc/radiant/<ver>/questasim/win64/ if vsim is not on PATH

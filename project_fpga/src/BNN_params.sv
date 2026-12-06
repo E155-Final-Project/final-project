@@ -1,6 +1,5 @@
-// BNN layer sizes for fpga_balanced_h512-512-512.weights.h5 (784 -> 512 -> 512 -> 512 -> 47).
-// Must match BNN/mem/bnn_params.svh, which gen_vectors.py writes.
-// Compile this file before the modules that use it.
+// BNN_params.sv
+// Layer sizes (784 -> 512 -> 512 -> 512 -> 47). Must match BNN/mem/bnn_params.svh.
 
 package BNN_params;
 

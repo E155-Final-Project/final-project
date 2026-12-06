@@ -58,9 +58,9 @@ module memory_tb;
         $readmemh("l0_thresh.mem",  t0);
         $readmemh("l1_thresh.mem",  t1);
         $readmemh("l2_thresh.mem",  t2);
-        $readmemh("l0_thresh.mem",  dut.thresh_rom.l0_thresh_rom.mem);
-        $readmemh("l1_thresh.mem",  dut.thresh_rom.l1_thresh_rom.mem);
-        $readmemh("l2_thresh.mem",  dut.thresh_rom.l2_thresh_rom.mem);
+        $readmemh("l0_thresh.mem",  dut.thresh_rom.l0_rom);
+        $readmemh("l1_thresh.mem",  dut.thresh_rom.l1_rom);
+        $readmemh("l2_thresh.mem",  dut.thresh_rom.l2_rom);
 
         new_word = 0; load_start = 0; load_weights = 0; load_data = 0;
         weight_addr = 0; layer = 0; neuron = 0;
