@@ -7,212 +7,26 @@ toc-depth: 3
 
 ## Abstract
 
-A one-paragraph summary of the project: what we built, how it works at a
-glance, the headline result, and why it matters. *(Draft this last once
-the Results section is final.)*
-
 ## System Overview
-
-The system reads handwritten characters from an Azoteq IQS5xx-based
-capacitive trackpad, rasterizes each stroke into a 28×28 bitmap on an
-STM32L432KC, classifies it with a binarized neural network (BNN) running
-on an iCE40 UP5K FPGA, and shifts the predicted character onto a
-16-digit 14-segment display driven by a second pair of iCE40 UP5Ks
-chained over SPI.
-
-*(System block diagram — to be updated and inserted here.)*
-
-### Data flow
-
-1. **Touchpad sampling.** MCU reads finger position from the IQS5xx
-   over I2C at 100 Hz.
-2. **Stroke capture.** MCU buffers samples into strokes and ends a
-   character after a 500 ms pen-up gap.
-3. **Rasterization.** MCU centers the strokes and renders a 28×28
-   binary bitmap matching the EMNIST training distribution.
-4. **Inference.** MCU streams the bitmap to FPGA_A over SPI; the BNN
-   returns a 6-bit class in ~1.4 ms.
-5. **Display.** FPGA_A forwards the character to FPGA_B over a second
-   SPI link; FPGA_B drives two 4-digit modules and cascades to FPGA_B_2
-   for the remaining two modules (16 digits total).
 
 ## Schematics
 
-*(MCU schematic — to be updated and inserted here.)*
-
-*(FPGA_A schematic — to be updated and inserted here.)*
-
-*(FPGA_B / FPGA_B_2 display driver schematic — to be updated and inserted here.)*
-
-Full KiCad project files live in
-[`hardware/schematics/e155_final-project_system/`](https://github.com/E155-Final-Project/final-project/tree/main/hardware/schematics/e155_final-project_system).
-
 ## MCU Design
-
-The STM32L432KC runs bare-metal C compiled with SEGGER Embedded Studio.
-Firmware is split into orthogonal modules under `project_mcu/src/`:
-
-| Module | Responsibility |
-|---|---|
-| `app/main.c` | Boot, clock, peripheral init, main loop. |
-| `touchpad/IQS5xx.c` | I2C driver for the Azoteq trackpad. |
-| `touch_to_bitmap/stroke.c` | Sample buffering, end-of-character detection. |
-| `touch_to_bitmap/rasterize.c` | 28×28 centering and bitmap render. |
-| `fpga/fpga_link.c` | SPI driver for BNN weights + image upload and class readback. |
-| `ui/serial_display.c` | UART debug view of the live bitmap and top-N classes. |
-
-### Peripherals
-
-- **I2C1** — IQS5xx trackpad, 400 kHz.
-- **SPI1** — FPGA_A link at *TBD* MHz.
-- **USART2** — 115 200 baud debug/serial display.
-- **EXTI** — FPGA `done` interrupt and the delete pushbutton.
-- **SysTick** — 1 kHz for stroke timing.
-
-### Boot sequence
-
-On power-up the MCU initializes clocks and peripherals, waits for FPGA_A
-to be ready, and streams the 121,792-byte weight blob into FPGA_A's
-SPRAM. From that point forward, each completed character triggers one
-784-bit SPI upload and a single class readback.
 
 ## FPGA Design
 
-Three iCE40 UP5K parts split the work: one BNN classifier (FPGA_A) and a
-pair of cascaded display drivers (FPGA_B, FPGA_B_2).
-
-### FPGA_A — BNN classifier
-
-![BNN top module.](images/bnn_top.png){#fig-bnn-top}
-
-- **Inputs:** 784-bit bitmap over SPI from the MCU.
-- **Outputs:** 6-bit predicted class, back to the MCU and forwarded to
-  FPGA_B over a second SPI link.
-- **Datapath:** Three fully-binarized layers (XNOR + popcount +
-  threshold). Weights live in SPRAM, per-neuron thresholds in EBR ROMs
-  initialized from `BNN/mem/l{0,1,2}_thresh.mem`.
-- **No multipliers.** Each neuron XNORs the input with the stored
-  weights, counts matches with a 64-bit popcount tree, and compares to a
-  trained threshold.
-
-Sources: [`project_fpga_BNN/`](https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_BNN).
-
-### FPGA_B and FPGA_B_2 — cascaded 14-segment drivers
-
-- **FPGA_B** receives characters from FPGA_A, drives 2 × 4-digit duplex
-  modules, handles the delete pushbutton (with per-character
-  `history_stack`), and cascades to FPGA_B_2 over a third SPI link.
-- **FPGA_B_2** is a cascade receiver: same append/delete/clear command
-  set, independent history stack, 2 more display modules.
-- **48 MHz** internal clock on both parts (SB_HFOSC).
-- **DEMO_MODE** on FPGA_B scrolls `0-9 A-Z` into the shift register
-  without the SPI link, which is useful for standalone display bring-up.
-
-Sources: [`project_fpga_display01/`](https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_display01)
-and [`project_fpga_display02/`](https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_display02).
-
 ## New Hardware
-
-### Azoteq IQS5xx-based TPS65 trackpad
-
-A projected-capacitive trackpad communicating over I2C. Replaced an
-earlier Trill Square. The IQS5xx exposes per-touch x/y coordinates at up
-to 100 Hz after an end-of-communication handshake per transaction.
-
-- **Datasheet:** *(link to Azoteq IQS550 / IQS5xx TRM here)*
-- **Lessons learned:** *(bring-up pain points, pull-up values, RDY line
-  behavior — fill in from your bring-up notes)*
-
-### 14-segment display stack
-
-Four Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits,
-driven through a custom buffer board with cascaded segment-anode and
-digit-common lines. Two modules per FPGA_B.
-
-- **Driver board schematic:** @fig-schematic-display-driver.
-- **Pinout convention:** documented in the per-FPGA PCF files.
 
 ## Results
 
-### Functional
-
-- **16 of 16** test characters classified correctly on hardware after
-  SPI link debugging.
-- Delete button correctly pops the per-FPGA history stack and slides
-  the cascaded 16-character display one position right.
-- 48 MHz display scan runs without visible flicker.
-
-### Quantitative
-
-| Metric | Value | Notes |
-|---|---:|---|
-| Touchpad sample rate | 100 Hz | I2C-polled. |
-| End-of-character timeout | 500 ms | Pen-up gap. |
-| MCU weight upload | 341 ms | One-time per boot, 121,792 bytes over SPI. |
-| BNN inference | 1.4 ms | Measured with scope on `done`. |
-| MCU → BNN → display latency | ~820 µs *(TBD)* | End-to-end, logic-analyzer measured. |
-| BNN accuracy, test images | 100% *(16/16)* | Against training vectors. |
-| BNN accuracy, live handwriting | *(TBD)* | Measured over 50 trials per rubric. |
-| Display scan frequency | 48 MHz / div | No visible flicker. |
-
-*(Fill in the TBD cells from the latest measurements before submission.)*
-
 ## Bill of Materials
-
-| Part | Qty | Vendor / P/N | Approx. cost |
-|---|---:|---|---:|
-| iCE40 UP5K SG48 (UPduino v3.1) | 3 | tinyVision.ai | $30 ea |
-| STM32L432KC Nucleo-32 | 1 | ST | $11 |
-| Azoteq IQS5xx trackpad (TPS65) | 1 | Azoteq | *(TBD)* |
-| Lumex LDQ-N514RI 14-seg × 4 module | 4 | Lumex | *(TBD)* |
-| 74HCT-series segment buffers | *(TBD)* | TI / NXP | *(TBD)* |
-| Resistors (pull-ups, bias) | — | — | — |
-| Breadboard + jumpers | — | — | — |
-| USB cables, PSU, etc. | — | — | — |
-
-*(Replace TBDs with actual part numbers, vendors, and per-unit cost;
-sum the total before submission.)*
 
 ## Photos
 
-*(Drop 3–5 photos of the finished build here: full top-down of the
-breadboards, close-ups of the trackpad write-surface, and the
-16-character display mid-demo.)*
-
-```
-![Full assembled system, top view.](images/photo_full_system.jpg){#fig-photo-full}
-
-![Trackpad and breadboards close-up.](images/photo_trackpad.jpg){#fig-photo-trackpad}
-
-![16-digit display showing "HELLOWORLD".](images/photo_display.jpg){#fig-photo-display}
-```
-
 ## Video Demo
-
-*(Upload `Clark_Murphy_FinalDemo.mp4` to the course Drive folder and
-link it here.)*
-
-[Final demo video (Google Drive)](https://drive.google.com/drive/folders/REPLACE_WITH_SHARE_LINK)
 
 ## References
 
-1. Courbariaux, M., Hubara, I., Soudry, D., El-Yaniv, R., & Bengio, Y.
-   *Binarized Neural Networks*. NeurIPS 2016.
-2. Cohen, G., Afshar, S., Tapson, J., & van Schaik, A. *EMNIST: an
-   extension of MNIST to handwritten letters*. IJCNN 2017.
-3. Lattice Semiconductor. *iCE40 UP Family Data Sheet*, FPGA-DS-02026.
-4. STMicroelectronics. *STM32L432KC Reference Manual*, RM0394.
-5. Azoteq. *IQS5xx Trackpad Controller Datasheet*.
-6. Harris, D. & Harris, S. *Digital Design and Computer Architecture:
-   ARM Edition*. Morgan Kaufmann, 2015.
-
 ## Acknowledgements
 
-Thanks to Prof. Josh Brake and the E155 teaching staff for the
-course infrastructure, feedback at the midpoint review, and lending the
-oscilloscope and logic analyzer time that made the SPI debugging
-possible. *(Add peer / lab-partner acknowledgements as appropriate.)*
-
 ## Team
-
-See the [Team](team.qmd) page for bios and links.
