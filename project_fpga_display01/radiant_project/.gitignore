@@ -13,10 +13,11 @@ project_mcu/*.emSession
 project_mcu/*.emProject.bak
 
 # Radiant / FPGA build output
-project_fpga/radiant_project/impl/
-project_fpga/radiant_project/*.ldf.lock
-project_fpga/radiant_project/*.sty
-project_fpga/radiant_project/*.bak
+impl/
+impl_1/
+*.ldf.lock
+*.sty
+*.bak
 
 # Python caches
 __pycache__/
