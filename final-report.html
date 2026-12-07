@@ -144,31 +144,12 @@ ul.task-list li input[type="checkbox"] {
    
   <ul>
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
-  <li><a href="#system-overview" id="toc-system-overview" class="nav-link" data-scroll-target="#system-overview">System Overview</a>
-  <ul class="collapse">
-  <li><a href="#data-flow" id="toc-data-flow" class="nav-link" data-scroll-target="#data-flow">Data flow</a></li>
-  </ul></li>
+  <li><a href="#system-overview" id="toc-system-overview" class="nav-link" data-scroll-target="#system-overview">System Overview</a></li>
   <li><a href="#schematics" id="toc-schematics" class="nav-link" data-scroll-target="#schematics">Schematics</a></li>
-  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link" data-scroll-target="#mcu-design">MCU Design</a>
-  <ul class="collapse">
-  <li><a href="#peripherals" id="toc-peripherals" class="nav-link" data-scroll-target="#peripherals">Peripherals</a></li>
-  <li><a href="#boot-sequence" id="toc-boot-sequence" class="nav-link" data-scroll-target="#boot-sequence">Boot sequence</a></li>
-  </ul></li>
-  <li><a href="#fpga-design" id="toc-fpga-design" class="nav-link" data-scroll-target="#fpga-design">FPGA Design</a>
-  <ul class="collapse">
-  <li><a href="#fpga_a-bnn-classifier" id="toc-fpga_a-bnn-classifier" class="nav-link" data-scroll-target="#fpga_a-bnn-classifier">FPGA_A — BNN classifier</a></li>
-  <li><a href="#fpga_b-and-fpga_b_2-cascaded-14-segment-drivers" id="toc-fpga_b-and-fpga_b_2-cascaded-14-segment-drivers" class="nav-link" data-scroll-target="#fpga_b-and-fpga_b_2-cascaded-14-segment-drivers">FPGA_B and FPGA_B_2 — cascaded 14-segment drivers</a></li>
-  </ul></li>
-  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a>
-  <ul class="collapse">
-  <li><a href="#azoteq-iqs5xx-based-tps65-trackpad" id="toc-azoteq-iqs5xx-based-tps65-trackpad" class="nav-link" data-scroll-target="#azoteq-iqs5xx-based-tps65-trackpad">Azoteq IQS5xx-based TPS65 trackpad</a></li>
-  <li><a href="#segment-display-stack" id="toc-segment-display-stack" class="nav-link" data-scroll-target="#segment-display-stack">14-segment display stack</a></li>
-  </ul></li>
-  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
-  <ul class="collapse">
-  <li><a href="#functional" id="toc-functional" class="nav-link" data-scroll-target="#functional">Functional</a></li>
-  <li><a href="#quantitative" id="toc-quantitative" class="nav-link" data-scroll-target="#quantitative">Quantitative</a></li>
-  </ul></li>
+  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link" data-scroll-target="#mcu-design">MCU Design</a></li>
+  <li><a href="#fpga-design" id="toc-fpga-design" class="nav-link" data-scroll-target="#fpga-design">FPGA Design</a></li>
+  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#bill-of-materials" id="toc-bill-of-materials" class="nav-link" data-scroll-target="#bill-of-materials">Bill of Materials</a></li>
   <li><a href="#photos" id="toc-photos" class="nav-link" data-scroll-target="#photos">Photos</a></li>
   <li><a href="#video-demo" id="toc-video-demo" class="nav-link" data-scroll-target="#video-demo">Video Demo</a></li>
@@ -203,306 +184,42 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="abstract" class="level2">
 <h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
-<p>A one-paragraph summary of the project: what we built, how it works at a glance, the headline result, and why it matters. <em>(Draft this last once the Results section is final.)</em></p>
 </section>
 <section id="system-overview" class="level2">
 <h2 class="anchored" data-anchor-id="system-overview">System Overview</h2>
-<p>The system reads handwritten characters from an Azoteq IQS5xx-based capacitive trackpad, rasterizes each stroke into a 28×28 bitmap on an STM32L432KC, classifies it with a binarized neural network (BNN) running on an iCE40 UP5K FPGA, and shifts the predicted character onto a 16-digit 14-segment display driven by a second pair of iCE40 UP5Ks chained over SPI.</p>
-<p><em>(System block diagram — to be updated and inserted here.)</em></p>
-<section id="data-flow" class="level3">
-<h3 class="anchored" data-anchor-id="data-flow">Data flow</h3>
-<ol type="1">
-<li><strong>Touchpad sampling.</strong> MCU reads finger position from the IQS5xx over I2C at 100 Hz.</li>
-<li><strong>Stroke capture.</strong> MCU buffers samples into strokes and ends a character after a 500 ms pen-up gap.</li>
-<li><strong>Rasterization.</strong> MCU centers the strokes and renders a 28×28 binary bitmap matching the EMNIST training distribution.</li>
-<li><strong>Inference.</strong> MCU streams the bitmap to FPGA_A over SPI; the BNN returns a 6-bit class in ~1.4 ms.</li>
-<li><strong>Display.</strong> FPGA_A forwards the character to FPGA_B over a second SPI link; FPGA_B drives two 4-digit modules and cascades to FPGA_B_2 for the remaining two modules (16 digits total).</li>
-</ol>
-</section>
 </section>
 <section id="schematics" class="level2">
 <h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
-<p><em>(MCU schematic — to be updated and inserted here.)</em></p>
-<p><em>(FPGA_A schematic — to be updated and inserted here.)</em></p>
-<p><em>(FPGA_B / FPGA_B_2 display driver schematic — to be updated and inserted here.)</em></p>
-<p>Full KiCad project files live in <a href="https://github.com/E155-Final-Project/final-project/tree/main/hardware/schematics/e155_final-project_system"><code>hardware/schematics/e155_final-project_system/</code></a>.</p>
 </section>
 <section id="mcu-design" class="level2">
 <h2 class="anchored" data-anchor-id="mcu-design">MCU Design</h2>
-<p>The STM32L432KC runs bare-metal C compiled with SEGGER Embedded Studio. Firmware is split into orthogonal modules under <code>project_mcu/src/</code>:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 50%">
-<col style="width: 50%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Module</th>
-<th>Responsibility</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>app/main.c</code></td>
-<td>Boot, clock, peripheral init, main loop.</td>
-</tr>
-<tr class="even">
-<td><code>touchpad/IQS5xx.c</code></td>
-<td>I2C driver for the Azoteq trackpad.</td>
-</tr>
-<tr class="odd">
-<td><code>touch_to_bitmap/stroke.c</code></td>
-<td>Sample buffering, end-of-character detection.</td>
-</tr>
-<tr class="even">
-<td><code>touch_to_bitmap/rasterize.c</code></td>
-<td>28×28 centering and bitmap render.</td>
-</tr>
-<tr class="odd">
-<td><code>fpga/fpga_link.c</code></td>
-<td>SPI driver for BNN weights + image upload and class readback.</td>
-</tr>
-<tr class="even">
-<td><code>ui/serial_display.c</code></td>
-<td>UART debug view of the live bitmap and top-N classes.</td>
-</tr>
-</tbody>
-</table>
-<section id="peripherals" class="level3">
-<h3 class="anchored" data-anchor-id="peripherals">Peripherals</h3>
-<ul>
-<li><strong>I2C1</strong> — IQS5xx trackpad, 400 kHz.</li>
-<li><strong>SPI1</strong> — FPGA_A link at <em>TBD</em> MHz.</li>
-<li><strong>USART2</strong> — 115 200 baud debug/serial display.</li>
-<li><strong>EXTI</strong> — FPGA <code>done</code> interrupt and the delete pushbutton.</li>
-<li><strong>SysTick</strong> — 1 kHz for stroke timing.</li>
-</ul>
-</section>
-<section id="boot-sequence" class="level3">
-<h3 class="anchored" data-anchor-id="boot-sequence">Boot sequence</h3>
-<p>On power-up the MCU initializes clocks and peripherals, waits for FPGA_A to be ready, and streams the 121,792-byte weight blob into FPGA_A’s SPRAM. From that point forward, each completed character triggers one 784-bit SPI upload and a single class readback.</p>
-</section>
 </section>
 <section id="fpga-design" class="level2">
 <h2 class="anchored" data-anchor-id="fpga-design">FPGA Design</h2>
-<p>Three iCE40 UP5K parts split the work: one BNN classifier (FPGA_A) and a pair of cascaded display drivers (FPGA_B, FPGA_B_2).</p>
-<section id="fpga_a-bnn-classifier" class="level3">
-<h3 class="anchored" data-anchor-id="fpga_a-bnn-classifier">FPGA_A — BNN classifier</h3>
-<div id="fig-bnn-top" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-bnn-top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/bnn_top.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bnn-top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: BNN top module.
-</figcaption>
-</figure>
-</div>
-<ul>
-<li><strong>Inputs:</strong> 784-bit bitmap over SPI from the MCU.</li>
-<li><strong>Outputs:</strong> 6-bit predicted class, back to the MCU and forwarded to FPGA_B over a second SPI link.</li>
-<li><strong>Datapath:</strong> Three fully-binarized layers (XNOR + popcount + threshold). Weights live in SPRAM, per-neuron thresholds in EBR ROMs initialized from <code>BNN/mem/l{0,1,2}_thresh.mem</code>.</li>
-<li><strong>No multipliers.</strong> Each neuron XNORs the input with the stored weights, counts matches with a 64-bit popcount tree, and compares to a trained threshold.</li>
-</ul>
-<p>Sources: <a href="https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_BNN"><code>project_fpga_BNN/</code></a>.</p>
-</section>
-<section id="fpga_b-and-fpga_b_2-cascaded-14-segment-drivers" class="level3">
-<h3 class="anchored" data-anchor-id="fpga_b-and-fpga_b_2-cascaded-14-segment-drivers">FPGA_B and FPGA_B_2 — cascaded 14-segment drivers</h3>
-<ul>
-<li><strong>FPGA_B</strong> receives characters from FPGA_A, drives 2 × 4-digit duplex modules, handles the delete pushbutton (with per-character <code>history_stack</code>), and cascades to FPGA_B_2 over a third SPI link.</li>
-<li><strong>FPGA_B_2</strong> is a cascade receiver: same append/delete/clear command set, independent history stack, 2 more display modules.</li>
-<li><strong>48 MHz</strong> internal clock on both parts (SB_HFOSC).</li>
-<li><strong>DEMO_MODE</strong> on FPGA_B scrolls <code>0-9 A-Z</code> into the shift register without the SPI link, which is useful for standalone display bring-up.</li>
-</ul>
-<p>Sources: <a href="https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_display01"><code>project_fpga_display01/</code></a> and <a href="https://github.com/E155-Final-Project/final-project/tree/main/project_fpga_display02"><code>project_fpga_display02/</code></a>.</p>
-</section>
 </section>
 <section id="new-hardware" class="level2">
 <h2 class="anchored" data-anchor-id="new-hardware">New Hardware</h2>
-<section id="azoteq-iqs5xx-based-tps65-trackpad" class="level3">
-<h3 class="anchored" data-anchor-id="azoteq-iqs5xx-based-tps65-trackpad">Azoteq IQS5xx-based TPS65 trackpad</h3>
-<p>A projected-capacitive trackpad communicating over I2C. Replaced an earlier Trill Square. The IQS5xx exposes per-touch x/y coordinates at up to 100 Hz after an end-of-communication handshake per transaction.</p>
-<ul>
-<li><strong>Datasheet:</strong> <em>(link to Azoteq IQS550 / IQS5xx TRM here)</em></li>
-<li><strong>Lessons learned:</strong> <em>(bring-up pain points, pull-up values, RDY line behavior — fill in from your bring-up notes)</em></li>
-</ul>
-</section>
-<section id="segment-display-stack" class="level3">
-<h3 class="anchored" data-anchor-id="segment-display-stack">14-segment display stack</h3>
-<p>Four Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits, driven through a custom buffer board with cascaded segment-anode and digit-common lines. Two modules per FPGA_B.</p>
-<ul>
-<li><strong>Driver board schematic:</strong> <strong>?@fig-schematic-display-driver</strong>.</li>
-<li><strong>Pinout convention:</strong> documented in the per-FPGA PCF files.</li>
-</ul>
-</section>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
-<section id="functional" class="level3">
-<h3 class="anchored" data-anchor-id="functional">Functional</h3>
-<ul>
-<li><strong>16 of 16</strong> test characters classified correctly on hardware after SPI link debugging.</li>
-<li>Delete button correctly pops the per-FPGA history stack and slides the cascaded 16-character display one position right.</li>
-<li>48 MHz display scan runs without visible flicker.</li>
-</ul>
-</section>
-<section id="quantitative" class="level3">
-<h3 class="anchored" data-anchor-id="quantitative">Quantitative</h3>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 30%">
-<col style="width: 40%">
-<col style="width: 30%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Metric</th>
-<th style="text-align: right;">Value</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Touchpad sample rate</td>
-<td style="text-align: right;">100 Hz</td>
-<td>I2C-polled.</td>
-</tr>
-<tr class="even">
-<td>End-of-character timeout</td>
-<td style="text-align: right;">500 ms</td>
-<td>Pen-up gap.</td>
-</tr>
-<tr class="odd">
-<td>MCU weight upload</td>
-<td style="text-align: right;">341 ms</td>
-<td>One-time per boot, 121,792 bytes over SPI.</td>
-</tr>
-<tr class="even">
-<td>BNN inference</td>
-<td style="text-align: right;">1.4 ms</td>
-<td>Measured with scope on <code>done</code>.</td>
-</tr>
-<tr class="odd">
-<td>MCU → BNN → display latency</td>
-<td style="text-align: right;">~820 µs <em>(TBD)</em></td>
-<td>End-to-end, logic-analyzer measured.</td>
-</tr>
-<tr class="even">
-<td>BNN accuracy, test images</td>
-<td style="text-align: right;">100% <em>(16/16)</em></td>
-<td>Against training vectors.</td>
-</tr>
-<tr class="odd">
-<td>BNN accuracy, live handwriting</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
-<td>Measured over 50 trials per rubric.</td>
-</tr>
-<tr class="even">
-<td>Display scan frequency</td>
-<td style="text-align: right;">48 MHz / div</td>
-<td>No visible flicker.</td>
-</tr>
-</tbody>
-</table>
-<p><em>(Fill in the TBD cells from the latest measurements before submission.)</em></p>
-</section>
 </section>
 <section id="bill-of-materials" class="level2">
 <h2 class="anchored" data-anchor-id="bill-of-materials">Bill of Materials</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Part</th>
-<th style="text-align: right;">Qty</th>
-<th>Vendor / P/N</th>
-<th style="text-align: right;">Approx. cost</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>iCE40 UP5K SG48 (UPduino v3.1)</td>
-<td style="text-align: right;">3</td>
-<td>tinyVision.ai</td>
-<td style="text-align: right;">$30 ea</td>
-</tr>
-<tr class="even">
-<td>STM32L432KC Nucleo-32</td>
-<td style="text-align: right;">1</td>
-<td>ST</td>
-<td style="text-align: right;">$11</td>
-</tr>
-<tr class="odd">
-<td>Azoteq IQS5xx trackpad (TPS65)</td>
-<td style="text-align: right;">1</td>
-<td>Azoteq</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
-</tr>
-<tr class="even">
-<td>Lumex LDQ-N514RI 14-seg × 4 module</td>
-<td style="text-align: right;">4</td>
-<td>Lumex</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
-</tr>
-<tr class="odd">
-<td>74HCT-series segment buffers</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
-<td>TI / NXP</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
-</tr>
-<tr class="even">
-<td>Resistors (pull-ups, bias)</td>
-<td style="text-align: right;">—</td>
-<td>—</td>
-<td style="text-align: right;">—</td>
-</tr>
-<tr class="odd">
-<td>Breadboard + jumpers</td>
-<td style="text-align: right;">—</td>
-<td>—</td>
-<td style="text-align: right;">—</td>
-</tr>
-<tr class="even">
-<td>USB cables, PSU, etc.</td>
-<td style="text-align: right;">—</td>
-<td>—</td>
-<td style="text-align: right;">—</td>
-</tr>
-</tbody>
-</table>
-<p><em>(Replace TBDs with actual part numbers, vendors, and per-unit cost; sum the total before submission.)</em></p>
 </section>
 <section id="photos" class="level2">
 <h2 class="anchored" data-anchor-id="photos">Photos</h2>
-<p><em>(Drop 3–5 photos of the finished build here: full top-down of the breadboards, close-ups of the trackpad write-surface, and the 16-character display mid-demo.)</em></p>
-<pre><code>![Full assembled system, top view.](images/photo_full_system.jpg){#fig-photo-full}
-
-![Trackpad and breadboards close-up.](images/photo_trackpad.jpg){#fig-photo-trackpad}
-
-![16-digit display showing "HELLOWORLD".](images/photo_display.jpg){#fig-photo-display}</code></pre>
 </section>
 <section id="video-demo" class="level2">
 <h2 class="anchored" data-anchor-id="video-demo">Video Demo</h2>
-<p><em>(Upload <code>Clark_Murphy_FinalDemo.mp4</code> to the course Drive folder and link it here.)</em></p>
-<p><a href="https://drive.google.com/drive/folders/REPLACE_WITH_SHARE_LINK">Final demo video (Google Drive)</a></p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<ol type="1">
-<li>Courbariaux, M., Hubara, I., Soudry, D., El-Yaniv, R., &amp; Bengio, Y. <em>Binarized Neural Networks</em>. NeurIPS 2016.</li>
-<li>Cohen, G., Afshar, S., Tapson, J., &amp; van Schaik, A. <em>EMNIST: an extension of MNIST to handwritten letters</em>. IJCNN 2017.</li>
-<li>Lattice Semiconductor. <em>iCE40 UP Family Data Sheet</em>, FPGA-DS-02026.</li>
-<li>STMicroelectronics. <em>STM32L432KC Reference Manual</em>, RM0394.</li>
-<li>Azoteq. <em>IQS5xx Trackpad Controller Datasheet</em>.</li>
-<li>Harris, D. &amp; Harris, S. <em>Digital Design and Computer Architecture: ARM Edition</em>. Morgan Kaufmann, 2015.</li>
-</ol>
 </section>
 <section id="acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
-<p>Thanks to Prof.&nbsp;Josh Brake and the E155 teaching staff for the course infrastructure, feedback at the midpoint review, and lending the oscilloscope and logic analyzer time that made the SPI debugging possible. <em>(Add peer / lab-partner acknowledgements as appropriate.)</em></p>
 </section>
 <section id="team" class="level2">
 <h2 class="anchored" data-anchor-id="team">Team</h2>
-<p>See the <a href="./team.html">Team</a> page for bios and links.</p>
 
 
 </section>

@@ -224,102 +224,88 @@
     "text": "Sources\n\nHubara et al., Binarized Neural Networks, NeurIPS 2016\nUmuroglu et al., FINN: A Framework for Fast, Scalable Binarized Neural Network Inference, FPGA 2017\nRastegari et al., XNOR-Net, ECCV 2016\nCohen et al., EMNIST: an extension of MNIST to handwritten letters, 2017\njarnoh/mnist64, the binary CNN in the comparison above\nLattice FPGA-TN-02022, iCE40 SPRAM Usage Guide\nLattice FPGA-TN-02002, Memory Usage Guide for iCE40 Devices"
   },
   {
-    "objectID": "final-report.html",
-    "href": "final-report.html",
-    "title": "Final Report: Touchscreen to Character BNN",
-    "section": "",
-    "text": "A one-paragraph summary of the project: what we built, how it works at a glance, the headline result, and why it matters. (Draft this last once the Results section is final.)"
-  },
-  {
-    "objectID": "final-report.html#abstract",
-    "href": "final-report.html#abstract",
-    "title": "Final Report: Touchscreen to Character BNN",
-    "section": "",
-    "text": "A one-paragraph summary of the project: what we built, how it works at a glance, the headline result, and why it matters. (Draft this last once the Results section is final.)"
-  },
-  {
     "objectID": "final-report.html#system-overview",
     "href": "final-report.html#system-overview",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "System Overview",
-    "text": "System Overview\nThe system reads handwritten characters from an Azoteq IQS5xx-based capacitive trackpad, rasterizes each stroke into a 28×28 bitmap on an STM32L432KC, classifies it with a binarized neural network (BNN) running on an iCE40 UP5K FPGA, and shifts the predicted character onto a 16-digit 14-segment display driven by a second pair of iCE40 UP5Ks chained over SPI.\n(System block diagram — to be updated and inserted here.)\n\nData flow\n\nTouchpad sampling. MCU reads finger position from the IQS5xx over I2C at 100 Hz.\nStroke capture. MCU buffers samples into strokes and ends a character after a 500 ms pen-up gap.\nRasterization. MCU centers the strokes and renders a 28×28 binary bitmap matching the EMNIST training distribution.\nInference. MCU streams the bitmap to FPGA_A over SPI; the BNN returns a 6-bit class in ~1.4 ms.\nDisplay. FPGA_A forwards the character to FPGA_B over a second SPI link; FPGA_B drives two 4-digit modules and cascades to FPGA_B_2 for the remaining two modules (16 digits total)."
+    "text": "System Overview"
   },
   {
     "objectID": "final-report.html#schematics",
     "href": "final-report.html#schematics",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Schematics",
-    "text": "Schematics\n(MCU schematic — to be updated and inserted here.)\n(FPGA_A schematic — to be updated and inserted here.)\n(FPGA_B / FPGA_B_2 display driver schematic — to be updated and inserted here.)\nFull KiCad project files live in hardware/schematics/e155_final-project_system/."
+    "text": "Schematics"
   },
   {
     "objectID": "final-report.html#mcu-design",
     "href": "final-report.html#mcu-design",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "MCU Design",
-    "text": "MCU Design\nThe STM32L432KC runs bare-metal C compiled with SEGGER Embedded Studio. Firmware is split into orthogonal modules under project_mcu/src/:\n\n\n\n\n\n\n\nModule\nResponsibility\n\n\n\n\napp/main.c\nBoot, clock, peripheral init, main loop.\n\n\ntouchpad/IQS5xx.c\nI2C driver for the Azoteq trackpad.\n\n\ntouch_to_bitmap/stroke.c\nSample buffering, end-of-character detection.\n\n\ntouch_to_bitmap/rasterize.c\n28×28 centering and bitmap render.\n\n\nfpga/fpga_link.c\nSPI driver for BNN weights + image upload and class readback.\n\n\nui/serial_display.c\nUART debug view of the live bitmap and top-N classes.\n\n\n\n\nPeripherals\n\nI2C1 — IQS5xx trackpad, 400 kHz.\nSPI1 — FPGA_A link at TBD MHz.\nUSART2 — 115 200 baud debug/serial display.\nEXTI — FPGA done interrupt and the delete pushbutton.\nSysTick — 1 kHz for stroke timing.\n\n\n\nBoot sequence\nOn power-up the MCU initializes clocks and peripherals, waits for FPGA_A to be ready, and streams the 121,792-byte weight blob into FPGA_A’s SPRAM. From that point forward, each completed character triggers one 784-bit SPI upload and a single class readback."
+    "text": "MCU Design"
   },
   {
     "objectID": "final-report.html#fpga-design",
     "href": "final-report.html#fpga-design",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "FPGA Design",
-    "text": "FPGA Design\nThree iCE40 UP5K parts split the work: one BNN classifier (FPGA_A) and a pair of cascaded display drivers (FPGA_B, FPGA_B_2).\n\nFPGA_A — BNN classifier\n\n\n\n\n\n\nFigure 1: BNN top module.\n\n\n\n\nInputs: 784-bit bitmap over SPI from the MCU.\nOutputs: 6-bit predicted class, back to the MCU and forwarded to FPGA_B over a second SPI link.\nDatapath: Three fully-binarized layers (XNOR + popcount + threshold). Weights live in SPRAM, per-neuron thresholds in EBR ROMs initialized from BNN/mem/l{0,1,2}_thresh.mem.\nNo multipliers. Each neuron XNORs the input with the stored weights, counts matches with a 64-bit popcount tree, and compares to a trained threshold.\n\nSources: project_fpga_BNN/.\n\n\nFPGA_B and FPGA_B_2 — cascaded 14-segment drivers\n\nFPGA_B receives characters from FPGA_A, drives 2 × 4-digit duplex modules, handles the delete pushbutton (with per-character history_stack), and cascades to FPGA_B_2 over a third SPI link.\nFPGA_B_2 is a cascade receiver: same append/delete/clear command set, independent history stack, 2 more display modules.\n48 MHz internal clock on both parts (SB_HFOSC).\nDEMO_MODE on FPGA_B scrolls 0-9 A-Z into the shift register without the SPI link, which is useful for standalone display bring-up.\n\nSources: project_fpga_display01/ and project_fpga_display02/."
+    "text": "FPGA Design"
   },
   {
     "objectID": "final-report.html#new-hardware",
     "href": "final-report.html#new-hardware",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "New Hardware",
-    "text": "New Hardware\n\nAzoteq IQS5xx-based TPS65 trackpad\nA projected-capacitive trackpad communicating over I2C. Replaced an earlier Trill Square. The IQS5xx exposes per-touch x/y coordinates at up to 100 Hz after an end-of-communication handshake per transaction.\n\nDatasheet: (link to Azoteq IQS550 / IQS5xx TRM here)\nLessons learned: (bring-up pain points, pull-up values, RDY line behavior — fill in from your bring-up notes)\n\n\n\n14-segment display stack\nFour Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits, driven through a custom buffer board with cascaded segment-anode and digit-common lines. Two modules per FPGA_B.\n\nDriver board schematic: ?@fig-schematic-display-driver.\nPinout convention: documented in the per-FPGA PCF files."
+    "text": "New Hardware"
   },
   {
     "objectID": "final-report.html#results",
     "href": "final-report.html#results",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Results",
-    "text": "Results\n\nFunctional\n\n16 of 16 test characters classified correctly on hardware after SPI link debugging.\nDelete button correctly pops the per-FPGA history stack and slides the cascaded 16-character display one position right.\n48 MHz display scan runs without visible flicker.\n\n\n\nQuantitative\n\n\n\n\n\n\n\n\nMetric\nValue\nNotes\n\n\n\n\nTouchpad sample rate\n100 Hz\nI2C-polled.\n\n\nEnd-of-character timeout\n500 ms\nPen-up gap.\n\n\nMCU weight upload\n341 ms\nOne-time per boot, 121,792 bytes over SPI.\n\n\nBNN inference\n1.4 ms\nMeasured with scope on done.\n\n\nMCU → BNN → display latency\n~820 µs (TBD)\nEnd-to-end, logic-analyzer measured.\n\n\nBNN accuracy, test images\n100% (16/16)\nAgainst training vectors.\n\n\nBNN accuracy, live handwriting\n(TBD)\nMeasured over 50 trials per rubric.\n\n\nDisplay scan frequency\n48 MHz / div\nNo visible flicker.\n\n\n\n(Fill in the TBD cells from the latest measurements before submission.)"
+    "text": "Results"
   },
   {
     "objectID": "final-report.html#bill-of-materials",
     "href": "final-report.html#bill-of-materials",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Bill of Materials",
-    "text": "Bill of Materials\n\n\n\nPart\nQty\nVendor / P/N\nApprox. cost\n\n\n\n\niCE40 UP5K SG48 (UPduino v3.1)\n3\ntinyVision.ai\n$30 ea\n\n\nSTM32L432KC Nucleo-32\n1\nST\n$11\n\n\nAzoteq IQS5xx trackpad (TPS65)\n1\nAzoteq\n(TBD)\n\n\nLumex LDQ-N514RI 14-seg × 4 module\n4\nLumex\n(TBD)\n\n\n74HCT-series segment buffers\n(TBD)\nTI / NXP\n(TBD)\n\n\nResistors (pull-ups, bias)\n—\n—\n—\n\n\nBreadboard + jumpers\n—\n—\n—\n\n\nUSB cables, PSU, etc.\n—\n—\n—\n\n\n\n(Replace TBDs with actual part numbers, vendors, and per-unit cost; sum the total before submission.)"
+    "text": "Bill of Materials"
   },
   {
     "objectID": "final-report.html#photos",
     "href": "final-report.html#photos",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Photos",
-    "text": "Photos\n(Drop 3–5 photos of the finished build here: full top-down of the breadboards, close-ups of the trackpad write-surface, and the 16-character display mid-demo.)\n![Full assembled system, top view.](images/photo_full_system.jpg){#fig-photo-full}\n\n![Trackpad and breadboards close-up.](images/photo_trackpad.jpg){#fig-photo-trackpad}\n\n![16-digit display showing \"HELLOWORLD\".](images/photo_display.jpg){#fig-photo-display}"
+    "text": "Photos"
   },
   {
     "objectID": "final-report.html#video-demo",
     "href": "final-report.html#video-demo",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Video Demo",
-    "text": "Video Demo\n(Upload Clark_Murphy_FinalDemo.mp4 to the course Drive folder and link it here.)\nFinal demo video (Google Drive)"
+    "text": "Video Demo"
   },
   {
     "objectID": "final-report.html#references",
     "href": "final-report.html#references",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "References",
-    "text": "References\n\nCourbariaux, M., Hubara, I., Soudry, D., El-Yaniv, R., & Bengio, Y. Binarized Neural Networks. NeurIPS 2016.\nCohen, G., Afshar, S., Tapson, J., & van Schaik, A. EMNIST: an extension of MNIST to handwritten letters. IJCNN 2017.\nLattice Semiconductor. iCE40 UP Family Data Sheet, FPGA-DS-02026.\nSTMicroelectronics. STM32L432KC Reference Manual, RM0394.\nAzoteq. IQS5xx Trackpad Controller Datasheet.\nHarris, D. & Harris, S. Digital Design and Computer Architecture: ARM Edition. Morgan Kaufmann, 2015."
+    "text": "References"
   },
   {
     "objectID": "final-report.html#acknowledgements",
     "href": "final-report.html#acknowledgements",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Acknowledgements",
-    "text": "Acknowledgements\nThanks to Prof. Josh Brake and the E155 teaching staff for the course infrastructure, feedback at the midpoint review, and lending the oscilloscope and logic analyzer time that made the SPI debugging possible. (Add peer / lab-partner acknowledgements as appropriate.)"
+    "text": "Acknowledgements"
   },
   {
     "objectID": "final-report.html#team",
     "href": "final-report.html#team",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Team",
-    "text": "Team\nSee the Team page for bios and links."
+    "text": "Team"
   },
   {
     "objectID": "index.html",
