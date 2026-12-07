@@ -209,16 +209,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="system-overview" class="level2">
 <h2 class="anchored" data-anchor-id="system-overview">System Overview</h2>
 <p>The system reads handwritten characters from an Azoteq IQS5xx-based capacitive trackpad, rasterizes each stroke into a 28×28 bitmap on an STM32L432KC, classifies it with a binarized neural network (BNN) running on an iCE40 UP5K FPGA, and shifts the predicted character onto a 16-digit 14-segment display driven by a second pair of iCE40 UP5Ks chained over SPI.</p>
-<div id="fig-system-block" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/system_detailed_block.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Full system block diagram.
-</figcaption>
-</figure>
-</div>
+<p><em>(System block diagram — to be updated and inserted here.)</em></p>
 <section id="data-flow" class="level3">
 <h3 class="anchored" data-anchor-id="data-flow">Data flow</h3>
 <ol type="1">
@@ -232,36 +223,9 @@ Figure&nbsp;1: Full system block diagram.
 </section>
 <section id="schematics" class="level2">
 <h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
-<div id="fig-schematic-mcu" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-schematic-mcu-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/schematic_mcu.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-mcu-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: MCU breadboard schematic with external signals labeled.
-</figcaption>
-</figure>
-</div>
-<div id="fig-schematic-fpga-a" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-schematic-fpga-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/schematic_fpga_a.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-fpga-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: FPGA_A breadboard schematic — MCU link, FPGA_B link, and VGA signals.
-</figcaption>
-</figure>
-</div>
-<div id="fig-schematic-display-driver" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-schematic-display-driver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="images/schematic_display_driver.png" class="img-fluid figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-schematic-display-driver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Display driver board — buffers between FPGA_B/FPGA_B_2 and the 16 × 14-segment modules.
-</figcaption>
-</figure>
-</div>
+<p><em>(MCU schematic — to be updated and inserted here.)</em></p>
+<p><em>(FPGA_A schematic — to be updated and inserted here.)</em></p>
+<p><em>(FPGA_B / FPGA_B_2 display driver schematic — to be updated and inserted here.)</em></p>
 <p>Full KiCad project files live in <a href="https://github.com/E155-Final-Project/final-project/tree/main/hardware/schematics/e155_final-project_system"><code>hardware/schematics/e155_final-project_system/</code></a>.</p>
 </section>
 <section id="mcu-design" class="level2">
@@ -331,7 +295,7 @@ Figure&nbsp;4: Display driver board — buffers between FPGA_B/FPGA_B_2 and the 
 <img src="images/bnn_top.png" class="img-fluid figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bnn-top-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5: BNN top module.
+Figure&nbsp;1: BNN top module.
 </figcaption>
 </figure>
 </div>
@@ -368,7 +332,7 @@ Figure&nbsp;5: BNN top module.
 <h3 class="anchored" data-anchor-id="segment-display-stack">14-segment display stack</h3>
 <p>Four Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits, driven through a custom buffer board with cascaded segment-anode and digit-common lines. Two modules per FPGA_B.</p>
 <ul>
-<li><strong>Driver board schematic:</strong> <a href="#fig-schematic-display-driver" class="quarto-xref">Figure&nbsp;4</a>.</li>
+<li><strong>Driver board schematic:</strong> <strong>?@fig-schematic-display-driver</strong>.</li>
 <li><strong>Pinout convention:</strong> documented in the per-FPGA PCF files.</li>
 </ul>
 </section>
