@@ -20,7 +20,7 @@ on an iCE40 UP5K FPGA, and shifts the predicted character onto a
 16-digit 14-segment display driven by a second pair of iCE40 UP5Ks
 chained over SPI.
 
-![Full system block diagram.](images/system_detailed_block.png){#fig-system-block}
+*(System block diagram — to be updated and inserted here.)*
 
 ### Data flow
 
@@ -38,11 +38,11 @@ chained over SPI.
 
 ## Schematics
 
-![MCU breadboard schematic with external signals labeled.](images/schematic_mcu.png){#fig-schematic-mcu}
+*(MCU schematic — to be updated and inserted here.)*
 
-![FPGA_A breadboard schematic — MCU link, FPGA_B link, and VGA signals.](images/schematic_fpga_a.png){#fig-schematic-fpga-a}
+*(FPGA_A schematic — to be updated and inserted here.)*
 
-![Display driver board — buffers between FPGA_B/FPGA_B_2 and the 16 × 14-segment modules.](images/schematic_display_driver.png){#fig-schematic-display-driver}
+*(FPGA_B / FPGA_B_2 display driver schematic — to be updated and inserted here.)*
 
 Full KiCad project files live in
 [`hardware/schematics/e155_final-project_system/`](https://github.com/E155-Final-Project/final-project/tree/main/hardware/schematics/e155_final-project_system).
