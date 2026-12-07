@@ -21,9 +21,11 @@ void fpga_link_init(void)
     pinMode(PIN_FPGA_LOAD, GPIO_OUTPUT);
     pinMode(PIN_FPGA_LOAD_WEIGHTS, GPIO_OUTPUT);
     pinMode(PIN_FPGA_FINAL, GPIO_OUTPUT);
+    pinMode(PIN_LAT_PROBE, GPIO_OUTPUT);
     digitalWrite(PIN_FPGA_LOAD, PIO_LOW);
     digitalWrite(PIN_FPGA_LOAD_WEIGHTS, PIO_LOW);
     digitalWrite(PIN_FPGA_FINAL, PIO_LOW);
+    digitalWrite(PIN_LAT_PROBE, PIO_LOW);
     done_flag = 0;
 }
 
@@ -47,6 +49,7 @@ void fpga_load_weights(void)
 
 uint8_t fpga_classify(const uint64_t bm[BITMAP_WORDS], uint16_t counts[NUM_CLASSES], int final)
 {
+    digitalWrite(PIN_LAT_PROBE, final ? PIO_HIGH : PIO_LOW);   // start of latency window
     done_flag = 0;
     digitalWrite(PIN_FPGA_FINAL, final ? PIO_HIGH : PIO_LOW);   // held until done: FPGA_B gets the result
     digitalWrite(PIN_FPGA_LOAD, PIO_HIGH);

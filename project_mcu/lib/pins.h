@@ -48,4 +48,7 @@
 #define PIN_FPGA_LOAD_WEIGHTS   PA1     // A1, SPI words go to the weights SPRAM -> FPGA pin 43
 #define PIN_FPGA_FINAL          PA3     // A2, finished character, show on FPGA_B -> FPGA pin 37
 
+// O-scope probe 
+#define PIN_LAT_PROBE           PA8     // D9, logic analyzer probe for end-to-end latency (high while final_char is high)
+
 #endif // PINS_H
