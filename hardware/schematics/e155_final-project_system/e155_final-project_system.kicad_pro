@@ -429,7 +429,7 @@
         "uuid": "5dbfc5bf-eeb5-4ac6-aec0-26eb0abcbd7b"
       }
     ],
-    "used_designators": "SW1-3,R1-21,J1-6,Q1-5,#PWR1-13,MCU1,U1-6,#FLG1-3",
+    "used_designators": "#FLG1-3,U1-6,MCU1,Q1-6,#PWR1-27,J1-8,R1-29,SW1-7",
     "variants": []
   },
   "sheets": [
@@ -450,8 +450,8 @@
       "FPGA-B"
     ],
     [
-      "26bbd669-e677-4618-a93c-c5f12c1e217e",
-      "Display Driver"
+      "c745953a-35d4-4ac0-af68-1f28b2a21f55",
+      "FPGA-B_2"
     ]
   ],
   "text_variables": {},

@@ -132,165 +132,8 @@
 		)
 	)
 	(sheet
-		(at 22.86 104.14)
-		(size 100.33 46.99)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(stroke
-			(width 0.1524)
-			(type solid)
-		)
-		(fill
-			(color 0 0 0 0)
-		)
-		(uuid "26bbd669-e677-4618-a93c-c5f12c1e217e")
-		(property "Sheetname" "Display Driver"
-			(at 22.86 103.4284 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left bottom)
-			)
-		)
-		(property "Sheetfile" "display_driver.kicad_sch"
-			(at 22.86 151.7146 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left top)
-			)
-		)
-		(property "Field2" ""
-			(at 22.86 104.14 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "VGA_B0" input
-			(at 22.86 106.68 180)
-			(uuid "26d00183-6123-4498-be30-2ad75036462e")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_B1" input
-			(at 22.86 109.22 180)
-			(uuid "c9f9191a-51e4-4353-b769-c35f562d0b94")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_G0" input
-			(at 22.86 111.76 180)
-			(uuid "def63f14-ee4f-4fb9-9645-dd11c3c8f5eb")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_G1" input
-			(at 22.86 114.3 180)
-			(uuid "87ecbbc8-764f-4628-8d23-e953f2c83807")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_G2" input
-			(at 22.86 116.84 180)
-			(uuid "3e054459-55e6-4838-975e-674c632eddcb")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_HSYNC" input
-			(at 22.86 119.38 180)
-			(uuid "1b018853-0f91-438a-8cb7-9cafb2b6e7c9")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_R0" input
-			(at 22.86 121.92 180)
-			(uuid "f2a07d77-5ea9-4efb-9268-7e83821bc989")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_R1" input
-			(at 22.86 124.46 180)
-			(uuid "cedc9edd-0994-46a6-b77e-ff72fa0f01cb")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_R2" input
-			(at 22.86 127 180)
-			(uuid "edfd7135-c423-4d0e-8c78-26ef02d19a44")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "VGA_VSYNC" input
-			(at 22.86 129.54 180)
-			(uuid "a1e8b8b2-115f-48ee-b575-293e43b7c614")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(instances
-			(project "e155_final-project_system"
-				(path "/5dbfc5bf-eeb5-4ac6-aec0-26eb0abcbd7b"
-					(page "5")
-				)
-			)
-		)
-	)
-	(sheet
-		(at 166.37 102.87)
-		(size 100.33 46.99)
+		(at 24.13 104.14)
+		(size 100.33 45.72)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -305,7 +148,7 @@
 		)
 		(uuid "92565f15-99f6-415d-98dc-4e9bc5797327")
 		(property "Sheetname" "FPGA-B"
-			(at 166.37 102.1584 0)
+			(at 24.13 103.4284 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -316,7 +159,7 @@
 			)
 		)
 		(property "Sheetfile" "fpga-b.kicad_sch"
-			(at 166.37 150.4446 0)
+			(at 24.13 150.4446 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -330,6 +173,52 @@
 			(project "e155_final-project_system"
 				(path "/5dbfc5bf-eeb5-4ac6-aec0-26eb0abcbd7b"
 					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 166.37 104.14)
+		(size 100.33 45.72)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c745953a-35d4-4ac0-af68-1f28b2a21f55")
+		(property "Sheetname" "FPGA-B_2"
+			(at 166.37 103.4284 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga-b_2.kicad_sch"
+			(at 166.37 150.4446 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "e155_final-project_system"
+				(path "/5dbfc5bf-eeb5-4ac6-aec0-26eb0abcbd7b"
+					(page "6")
 				)
 			)
 		)
