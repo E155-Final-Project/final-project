@@ -42,23 +42,23 @@ module BNN_spi_b #(parameter int SCK_HALF_CYCLES = 6) (
     logic [4:0]            bits_sent;
     assign sdo = frame[0];
 
-    // class index -> ASCII, same table as the MCU's classes.c
+    // class index -> ASCII, as in the MCU's classes.c but lowercase sent as uppercase
     logic [7:0] ascii;
     always_comb
         if      (best_class < 8'd10) ascii = "0" + best_class;
         else if (best_class < 8'd36) ascii = "A" + best_class - 8'd10;
         else case (best_class)
-            8'd36:   ascii = "a";
-            8'd37:   ascii = "b";
-            8'd38:   ascii = "d";
-            8'd39:   ascii = "e";
-            8'd40:   ascii = "f";
-            8'd41:   ascii = "g";
-            8'd42:   ascii = "h";
-            8'd43:   ascii = "n";
-            8'd44:   ascii = "q";
-            8'd45:   ascii = "r";
-            8'd46:   ascii = "t";
+            8'd36:   ascii = "A";
+            8'd37:   ascii = "B";
+            8'd38:   ascii = "D";
+            8'd39:   ascii = "E";
+            8'd40:   ascii = "F";
+            8'd41:   ascii = "G";
+            8'd42:   ascii = "H";
+            8'd43:   ascii = "N";
+            8'd44:   ascii = "Q";
+            8'd45:   ascii = "R";
+            8'd46:   ascii = "T";
             default: ascii = " ";       // not a class: blank digit
         endcase
 
