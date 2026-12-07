@@ -124,9 +124,23 @@ module fpga_b_top #(
         .btn_n       (btn_del),
         .press_pulse (del_pulse)
     );
-
+    
     // clear wins over delete the one cycle both pulse together
     wire del_eff = del_pulse & ~clear;
+
+    // ---------------- space button ----------------
+    logic space_pulse;
+
+    debouncer u_deb_space (
+        .clk         (clk),
+        .rst_n       (rst_n),
+        .btn_n       (btn_space),
+        .press_pulse (space_pulse)
+    );
+
+    // Space button fires an APPEDN of ASCII 0x20
+    wire append_eff = append | space_pulse;
+    wire [7:0] char_eff = append ? char_in : 8'h20;
 
     // ---------------- History stack ----------------
     logic [7:0] pop_char;
@@ -151,10 +165,10 @@ module fpga_b_top #(
     char_shift u_buf (
         .clk           (clk),
         .rst_n         (rst_n),
-        .append        (append),
+        .append        (append_eff),
         .clear         (clear),
         .delete        (del_eff),
-        .char_in       (char_in),
+        .char_in       (char_eff),
         .undelete_char (undelete_char),
         .rd_digit      (rd_digit),
         .rd_char       (rd_char),

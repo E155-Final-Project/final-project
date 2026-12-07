@@ -1,0 +1,20 @@
+# BNN_top.pcf
+# iCE40 UP5K SG48 pin constraints for FPGA_A (nextpnr-ice40).
+# Translated from project_fpga/radiant_project/final_project/PDC.pdc with
+# pin numbers corrected to match project_mcu/lib/pins.h (the bench wiring).
+
+# --- SPI from MCU (PA5/PA6/PA7 on STM32L432KC) ---
+set_io sck   42        # <- MCU PA5  SCK
+set_io sdo   38        # -> MCU PA6  MISO
+set_io sdi   28        # <- MCU PA7  MOSI
+
+# --- MCU control / status ---
+set_io load          36    # <- MCU PA4  LOAD, active high
+set_io load_weights  43    # <- MCU PA1  LOAD_WEIGHTS
+set_io final_char    37    # <- MCU PA3  FINAL (finished-character flag)
+set_io done          34    # -> MCU PA0  DONE, EXTI0 rising edge
+
+# --- SPI master to FPGA_B (cascade) ---
+set_io cs_n_b  2
+set_io sck_b   46
+set_io sdo_b   47

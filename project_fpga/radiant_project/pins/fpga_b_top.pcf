@@ -11,7 +11,7 @@
 # --- SPI from FPGA_A ---
 set_io sck    2
 set_io mosi   3
-set_io cs_n   4
+set_io cs_n   4``
 
 # --- Shared segment bus (display cathodes) ---
 set_io seg[0] 23   # disp 14
@@ -44,6 +44,9 @@ set_io dig_b[7] 13   # disp 9   (DIG4 bank 1)
 
 # --- Delete pushbutton (active-low, external pull-up to 3.3V, button to GND) ---
 set_io btn_del 20
+
+# --- Space pushbutton (active-low, external pull-up to 3.3V, button to GND) ---
+set_io btn_space 21
 
 # --- SPI cascade out to FPGA_B_2 ---
 set_io sck_out  19
