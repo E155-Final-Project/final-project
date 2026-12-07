@@ -2668,16 +2668,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 116.84) (xy 212.09 116.84)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "05009956-5632-4518-909f-ea5d0a4788d9")
-	)
-	(wire
-		(pts
 			(xy 80.01 55.88) (xy 80.01 66.04)
 		)
 		(stroke
@@ -2735,16 +2725,6 @@
 			(type default)
 		)
 		(uuid "41727aa3-ecd7-4855-a986-e5fe2b8a4347")
-	)
-	(wire
-		(pts
-			(xy 172.72 99.06) (xy 212.09 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "46667561-8b64-45d5-9c06-a173437cf634")
 	)
 	(wire
 		(pts
@@ -2808,16 +2788,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 114.3) (xy 212.09 114.3)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5daff736-0265-4040-9d01-1c3633ed854b")
-	)
-	(wire
-		(pts
 			(xy 102.87 66.04) (xy 102.87 78.74)
 		)
 		(stroke
@@ -2835,16 +2805,6 @@
 			(type default)
 		)
 		(uuid "611448d4-f6fc-4d22-9486-ae02ac5648a7")
-	)
-	(wire
-		(pts
-			(xy 172.72 111.76) (xy 212.09 111.76)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6b9dbb7e-ad52-4608-b7e5-acb5c2becdc8")
 	)
 	(wire
 		(pts
@@ -2878,16 +2838,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 109.22) (xy 212.09 109.22)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9594e302-a3b5-4e7d-8f1f-7715469ef2ac")
-	)
-	(wire
-		(pts
 			(xy 127 88.9) (xy 124.46 88.9)
 		)
 		(stroke
@@ -2908,16 +2858,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 104.14) (xy 212.09 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a831023d-f96c-4760-b5f5-09b4dd59710a")
-	)
-	(wire
-		(pts
 			(xy 74.93 93.98) (xy 127 93.98)
 		)
 		(stroke
@@ -2925,16 +2865,6 @@
 			(type default)
 		)
 		(uuid "a85854f8-1f57-4362-8986-3ba4cbb4e073")
-	)
-	(wire
-		(pts
-			(xy 172.72 119.38) (xy 212.09 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ab15cbbe-ece5-4cbd-9702-9858a9e990be")
 	)
 	(wire
 		(pts
@@ -3028,26 +2958,6 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 124.46) (xy 212.09 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d9337e37-4c07-4dfd-b2ce-bd5b0310f737")
-	)
-	(wire
-		(pts
-			(xy 172.72 101.6) (xy 212.09 101.6)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e281e80f-8b81-4175-9d1b-8f9fbaf6caf8")
-	)
-	(wire
-		(pts
 			(xy 90.17 66.04) (xy 90.17 78.74)
 		)
 		(stroke
@@ -3105,16 +3015,6 @@
 			(type default)
 		)
 		(uuid "f1ca9f5f-ebde-44a9-8ace-e8334c34cf1f")
-	)
-	(wire
-		(pts
-			(xy 172.72 121.92) (xy 212.09 121.92)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "fda8d783-acef-4c02-a834-f9e85615df80")
 	)
 	(label "GPIO_12"
 		(at 167.64 86.36 180)
@@ -3596,17 +3496,6 @@
 		)
 		(uuid "f6ece16c-38f4-4df5-9f16-0ec2c701d941")
 	)
-	(hierarchical_label "VGA_G1"
-		(shape output)
-		(at 212.09 114.3 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "01d744e1-6d8c-402f-acfa-55dd84f3e091")
-	)
 	(hierarchical_label "AB_MOSI"
 		(shape output)
 		(at 74.93 119.38 180)
@@ -3618,28 +3507,6 @@
 		)
 		(uuid "101ad123-3130-4281-a141-235634a3243b")
 	)
-	(hierarchical_label "VGA_G0"
-		(shape output)
-		(at 212.09 111.76 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "25aa9cbd-5a26-43aa-a491-a25229102ea6")
-	)
-	(hierarchical_label "VGA_R1"
-		(shape output)
-		(at 212.09 121.92 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "28934319-c343-433f-8e00-85b35ba810db")
-	)
 	(hierarchical_label "FPGA_SCK"
 		(shape input)
 		(at 74.93 104.14 180)
@@ -3650,28 +3517,6 @@
 			(justify right)
 		)
 		(uuid "2a6f43e8-de33-4c2b-9398-abde908cf57c")
-	)
-	(hierarchical_label "VGA_VSYNC"
-		(shape output)
-		(at 212.09 99.06 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "2bc37149-617d-4e7c-b180-ac1cf48fff03")
-	)
-	(hierarchical_label "VGA_G2"
-		(shape output)
-		(at 212.09 116.84 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "30a579ca-e5d5-4cf1-a7c5-83a6f14a2d70")
 	)
 	(hierarchical_label "FPGA_MOSI"
 		(shape input)
@@ -3717,28 +3562,6 @@
 		)
 		(uuid "78d49c88-a27d-4632-aec8-23924a91fdbf")
 	)
-	(hierarchical_label "VGA_B1"
-		(shape output)
-		(at 212.09 109.22 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "794c9503-cb0a-4d00-8a85-b8065993fe55")
-	)
-	(hierarchical_label "VGA_B0"
-		(shape output)
-		(at 212.09 104.14 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a0218f62-3902-4a4d-9fc1-b9257aa7dcb7")
-	)
 	(hierarchical_label "AB_SCK"
 		(shape output)
 		(at 74.93 116.84 180)
@@ -3772,17 +3595,6 @@
 		)
 		(uuid "b473bd0a-bca1-492e-9471-cd20783056e4")
 	)
-	(hierarchical_label "VGA_R0"
-		(shape output)
-		(at 212.09 119.38 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "bcddd8a7-f6ce-4f5b-a472-27af6976d8b4")
-	)
 	(hierarchical_label "FPGA_MISO"
 		(shape output)
 		(at 74.93 101.6 180)
@@ -3793,28 +3605,6 @@
 			(justify right)
 		)
 		(uuid "dce133a9-bc75-4fb1-9d8c-9d76ba8f9715")
-	)
-	(hierarchical_label "VGA_R2"
-		(shape output)
-		(at 212.09 124.46 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "df9f7231-2aa1-4cb9-9ddf-5e83f56af661")
-	)
-	(hierarchical_label "VGA_HSYNC"
-		(shape output)
-		(at 212.09 101.6 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "f40e6a4a-7afd-4567-8122-29a11df120f9")
 	)
 	(symbol
 		(lib_id "power:GND")
