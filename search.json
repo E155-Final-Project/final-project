@@ -270,7 +270,7 @@
     "href": "final-report.html#new-hardware",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "New Hardware",
-    "text": "New Hardware\n\nAzoteq IQS5xx-based TPS65 trackpad\nA projected-capacitive trackpad communicating over I2C. Replaced an earlier Trill Square. The IQS5xx exposes per-touch x/y coordinates at up to 100 Hz after an end-of-communication handshake per transaction.\n\nDatasheet: (link to Azoteq IQS550 / IQS5xx TRM here)\nLessons learned: (bring-up pain points, pull-up values, RDY line behavior — fill in from your bring-up notes)\n\n\n\n14-segment display stack\nFour Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits, driven through a custom buffer board with cascaded segment-anode and digit-common lines. Two modules per FPGA_B.\n\nDriver board schematic: ?@fig-schematic-display-driver.\nPinout convention: documented in the per-FPGA PCF files.\n\n\n\nVGA output (if demoed)\nAn 8-resistor DAC on FPGA_A generates 640×480@60 Hz over a DE-15 connector. (Delete this subsection if VGA did not make it into the final demo.)"
+    "text": "New Hardware\n\nAzoteq IQS5xx-based TPS65 trackpad\nA projected-capacitive trackpad communicating over I2C. Replaced an earlier Trill Square. The IQS5xx exposes per-touch x/y coordinates at up to 100 Hz after an end-of-communication handshake per transaction.\n\nDatasheet: (link to Azoteq IQS550 / IQS5xx TRM here)\nLessons learned: (bring-up pain points, pull-up values, RDY line behavior — fill in from your bring-up notes)\n\n\n\n14-segment display stack\nFour Lumex LDQ-N514RI modules, each with four duplex-multiplexed digits, driven through a custom buffer board with cascaded segment-anode and digit-common lines. Two modules per FPGA_B.\n\nDriver board schematic: ?@fig-schematic-display-driver.\nPinout convention: documented in the per-FPGA PCF files."
   },
   {
     "objectID": "final-report.html#results",
@@ -284,7 +284,7 @@
     "href": "final-report.html#bill-of-materials",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Bill of Materials",
-    "text": "Bill of Materials\n\n\n\nPart\nQty\nVendor / P/N\nApprox. cost\n\n\n\n\niCE40 UP5K SG48 (UPduino v3.1)\n3\ntinyVision.ai\n$30 ea\n\n\nSTM32L432KC Nucleo-32\n1\nST\n$11\n\n\nAzoteq IQS5xx trackpad (TPS65)\n1\nAzoteq\n(TBD)\n\n\nLumex LDQ-N514RI 14-seg × 4 module\n4\nLumex\n(TBD)\n\n\n74HCT-series segment buffers\n(TBD)\nTI / NXP\n(TBD)\n\n\nDE-15 female VGA connector\n1\n—\n(TBD)\n\n\nResistors (VGA DAC, pull-ups)\n—\n—\n—\n\n\nBreadboard + jumpers\n—\n—\n—\n\n\nUSB cables, PSU, etc.\n—\n—\n—\n\n\n\n(Replace TBDs with actual part numbers, vendors, and per-unit cost; sum the total before submission.)"
+    "text": "Bill of Materials\n\n\n\nPart\nQty\nVendor / P/N\nApprox. cost\n\n\n\n\niCE40 UP5K SG48 (UPduino v3.1)\n3\ntinyVision.ai\n$30 ea\n\n\nSTM32L432KC Nucleo-32\n1\nST\n$11\n\n\nAzoteq IQS5xx trackpad (TPS65)\n1\nAzoteq\n(TBD)\n\n\nLumex LDQ-N514RI 14-seg × 4 module\n4\nLumex\n(TBD)\n\n\n74HCT-series segment buffers\n(TBD)\nTI / NXP\n(TBD)\n\n\nResistors (pull-ups, bias)\n—\n—\n—\n\n\nBreadboard + jumpers\n—\n—\n—\n\n\nUSB cables, PSU, etc.\n—\n—\n—\n\n\n\n(Replace TBDs with actual part numbers, vendors, and per-unit cost; sum the total before submission.)"
   },
   {
     "objectID": "final-report.html#photos",

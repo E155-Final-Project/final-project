@@ -163,7 +163,6 @@ ul.task-list li input[type="checkbox"] {
   <ul class="collapse">
   <li><a href="#azoteq-iqs5xx-based-tps65-trackpad" id="toc-azoteq-iqs5xx-based-tps65-trackpad" class="nav-link" data-scroll-target="#azoteq-iqs5xx-based-tps65-trackpad">Azoteq IQS5xx-based TPS65 trackpad</a></li>
   <li><a href="#segment-display-stack" id="toc-segment-display-stack" class="nav-link" data-scroll-target="#segment-display-stack">14-segment display stack</a></li>
-  <li><a href="#vga-output-if-demoed" id="toc-vga-output-if-demoed" class="nav-link" data-scroll-target="#vga-output-if-demoed">VGA output <em>(if demoed)</em></a></li>
   </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
   <ul class="collapse">
@@ -336,10 +335,6 @@ Figure&nbsp;1: BNN top module.
 <li><strong>Pinout convention:</strong> documented in the per-FPGA PCF files.</li>
 </ul>
 </section>
-<section id="vga-output-if-demoed" class="level3">
-<h3 class="anchored" data-anchor-id="vga-output-if-demoed">VGA output <em>(if demoed)</em></h3>
-<p>An 8-resistor DAC on FPGA_A generates 640×480@60 Hz over a DE-15 connector. <em>(Delete this subsection if VGA did not make it into the final demo.)</em></p>
-</section>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
@@ -455,24 +450,18 @@ Figure&nbsp;1: BNN top module.
 <td style="text-align: right;"><em>(TBD)</em></td>
 </tr>
 <tr class="even">
-<td>DE-15 female VGA connector</td>
-<td style="text-align: right;">1</td>
+<td>Resistors (pull-ups, bias)</td>
+<td style="text-align: right;">—</td>
 <td>—</td>
-<td style="text-align: right;"><em>(TBD)</em></td>
+<td style="text-align: right;">—</td>
 </tr>
 <tr class="odd">
-<td>Resistors (VGA DAC, pull-ups)</td>
-<td style="text-align: right;">—</td>
-<td>—</td>
-<td style="text-align: right;">—</td>
-</tr>
-<tr class="even">
 <td>Breadboard + jumpers</td>
 <td style="text-align: right;">—</td>
 <td>—</td>
 <td style="text-align: right;">—</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>USB cables, PSU, etc.</td>
 <td style="text-align: right;">—</td>
 <td>—</td>
