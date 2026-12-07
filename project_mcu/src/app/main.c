@@ -1,162 +1,143 @@
 // main.c
-// E155 final project -- MCU firmware hardware smoke test.
-//
-// What this build does:
-//   1. Boot: configureClock() -> 80 MHz, SysTick 1 kHz, USART2 @ 115200 to the
-//      ST-Link virtual COM port, LD3 as output, EXTI0/1 armed on PB0 / PB1.
-//   2. In the main loop: blink LD3 at ~1 Hz and print "hello e155 <ms>\r\n"
-//      once a second. A button press on PB1 prints a notice. A "done" rising
-//      edge on PB0 also prints a notice.
-//   3. Periodically runs an I2C scan (0x08..0x77) and prints ACKing addresses.
-//   4. One-shot at boot: rasterize the hardcoded 'a' stroke and print the
-//      28x28 bitmap over UART so bitmap_print() is exercised on-target.
-//
-// The portable src/ files (rasterize, bitmap_print, config.h, bitmap.h,
-// classes, live_view) include nothing from lib/. Only main.c and future
-// hardware modules reach into lib/.
+// E155 final project MCU: read the trackpad, classify the drawing on the FPGA,
+// and show it all on a serial terminal.
 
 #include <stdint.h>
-#include <stdio.h>
+#include <string.h>
 
 #include "STM32L432KC.h"
 #include "pins.h"
+#include "IQS5xx.h"
 
-#include "bitmap.h"
-#include "bitmap_print.h"
-#include "rasterize.h"
-#include "strokes_mcu.h"
-#include "ui.h"
-#include "fpga_link.h"
-#include "smoke_vectors.h"
 #include "classes.h"
+#include "fpga_link.h"
+#include "mcu_tests.h"
+#include "rasterize.h"
+#include "serial_display.h"
+#include "smoke_vectors.h"
+#include "stroke.h"
 
-static void run_link_test(void)
+#define PRINT_MS       50       // redraw the terminal at most this often
+#define RATE_MS        1000     // window for the per-second rates
+#define RDY_TIMEOUT_MS 500      // longest wait for the trackpad's next frame
+#define RETRY_MS       100      // wait before retrying a trackpad that won't start
+#define TEXT_MAX       60       // finished characters kept, oldest dropped
+
+static void board_init(void)
 {
-    char line[80];
+    configureClock();                               // 80 MHz
+    systickInit();                                  // 1 kHz tick + cycle counter
+    initUSART(USART2_ID, UART_BAUD);                // ST-Link virtual COM port
+    uart_puts("\r\n\r\n=== E155 final project MCU ===\r\n");
 
-    delay_ms(500);                      // let FPGA_A finish configuring from flash
-
-    uint32_t t0 = millis();
-    fpga_load_weights();
-    snprintf(line, sizeof line, "\r\nweights: %lu ms\r\n", (unsigned long)(millis() - t0));
-    uart_puts(line);
-
-    int pass = 0;
-    for (int n = 0; n < SMOKE_N; n++) {
-        uint8_t cls = 0xEE;
-        fpga_status_t s = fpga_classify(SMOKE_IMAGES[n], &cls);
-        int ok = (s == FPGA_OK && cls == SMOKE_EXPECTED[n]);
-        pass += ok;
-        snprintf(line, sizeof line, "img %2d: %-24s got %c (%3u)  want %c  %s\r\n",
-                 n, fpga_status_str(s),
-                 class_char(cls), cls, class_char(SMOKE_EXPECTED[n]),
-                 ok ? "ok" : "MISMATCH");
-        uart_puts(line);
-    }
-    snprintf(line, sizeof line, "smoke over SPI: %d/16\r\n", pass);
-    uart_puts(line);
-}
-
-
-
-
-static void boardInit(void) {
-    configureClock();                   // 80 MHz, 4 WS flash, PLL
-    systickInit();                      // 1 kHz tick
-
-    // Core peripherals.
-    initUSART(USART2_ID, UART_BAUD);
-    uart_puts("\r\n\r\n=== E155 final project MCU smoke test ===\r\n");
-    uart_puts("SYSCLK=80MHz PCLK1=80MHz USART2 115200 8N1\r\n");
-
-    // Port B: clear button (PB1, pull-p) and LED on LD3.
-    gpioEnable  (GPIO_PORT_B);
-    pinMode     (PIN_BTN_CLEAR, GPIO_INPUT);
-    pinResistor (PIN_BTN_CLEAR, GPIO_PULL_UP);
-
-    pinMode     (PIN_LED, GPIO_OUTPUT);
-    digitalWrite(PIN_LED, PIO_LOW);
-
-    // SPI1 master, Mode 0, ~5 MHz (BR=3 -> PCLK2/16 = 5 MHz at 80 MHz PCLK2).
-    initSPI(/*br=*/3, /*cpol=*/0, /*cpha=*/0);
-    fpga_link_init();  
-
-    // I2C1 400 kHz.
-    i2cInit();
-
-    // External interrupts (FPGA done rising on PB0, button falling on PB1).
-    extiInit();
-
-    run_link_test();                    /* smoke test the FPGA link */
-}
-
-static void printRasterTest(void) {
-    uart_puts("\r\n-- rasterize+bitmap_print self-test (letter 'a') --\r\n");
-
-    uint64_t bm[BITMAP_WORDS];
-    rast_stats_t stats;
-    bitmap_clear(bm);
-
-    int rc = rasterize(STROKE_A, STROKE_A_N, bm, &stats);
-    uart_puts("rasterize rc="); uart_print_u32((uint32_t)rc);
-    uart_puts(" ink=");         uart_print_u32((uint32_t)stats.ink);
-    uart_puts(" rows=");        uart_print_u32((uint32_t)stats.box_rows);
-    uart_puts(" cols=");        uart_print_u32((uint32_t)stats.box_cols);
-    uart_puts("\r\n");
-
-    bitmap_print(bm, uart_putc);
-    uart_puts("-- end bitmap --\r\n\r\n");
-}
-
-static void i2cScan(void) {
-    uart_puts("-- I2C scan 0x08..0x77 --\r\n");
-    int found = 0;
-    uint8_t dummy;
-    (void)dummy;
-    for (uint8_t a = 0x08; a <= 0x77; a++) {
-        // Zero-byte write: just address phase. ACK -> device present, NACK -> not.
-        int rc = i2cWrite(a, 0, 0);
-        if (rc == I2C_OK) {
-            uart_puts("  ACK @ 0x"); uart_print_hex8(a);
-            if (a == TRILL_I2C_ADDR) uart_puts(" (Trill)");
-            uart_puts("\r\n");
-            found++;
-        }
-    }
-    uart_puts("-- scan done, found="); uart_print_u32((uint32_t)found);
-    uart_puts(" --\r\n\r\n");
+    initSPI(/*br=*/3, /*cpol=*/0, /*cpha=*/0);      // SPI1 mode 0, 5 MHz
+    fpga_link_init();
+    extiInit();                                     // FPGA done interrupt
 }
 
 int main(void)
 {
-    boardInit();
-    printRasterTest();
-    /* ...your existing init: clock, SysTick, GPIO, USART, SPI, EXTI... */
-    ui_init();
+    board_init();
+    int smoke_pass = test_fpga_link();              // loads the weights, then checks the smoke images
 
-    uint32_t last_beat = 0;
+    int16_t  delta[IQS5XX_MAX_TX][IQS5XX_MAX_RX];
+    uint8_t  n_rx = 0, n_tx = 0, fingers = 0;
+    uint16_t x = 0, y = 0, bm_points = 0;
+    static uint64_t bm[BITMAP_WORDS];
+    uint16_t counts[NUM_CLASSES] = {0};
+    const char *bm_label = "(draw something)", *pred_status = "idle";
+    char     pred = '-', text[TEXT_MAX + 1] = "";
+    int      text_len = 0, bm_dirty = 1, err = 1;
+    uint32_t frames = 0, fps = 0, fps_n = 0, term_fps = 0, term_n = 0, cls_per_s = 0, cls_n = 0, cls_us = 0;
+    uint32_t fps_t0 = millis(), last_print = 0, bm_drawn_at = 0;
+
+    bitmap_clear(bm);
+    stroke_reset();
 
     for (;;) {
+        // 1. Trackpad: keep trying to start it, then read one frame
+        if (err) {
+            if ((err = iqs5xx_init())) {
+                uart_puts("trackpad init failed, err="); uart_print_u32((uint32_t)err); uart_puts("\r\n");
+                delay_ms(RETRY_MS);
+                continue;
+            }
+            iqs5xx_size(&n_rx, &n_tx);
+            serial_display_begin(uart_putc);
+        }
+        if ((err = iqs5xx_wait_rdy(RDY_TIMEOUT_MS)) || (err = iqs5xx_read_delta(delta)) ||
+            (err = iqs5xx_read_xy(&fingers, &x, &y)) || (err = iqs5xx_end_window())) {
+            serial_display_end();
+            uart_puts("trackpad read failed, err="); uart_print_u32((uint32_t)err); uart_puts("\r\n");
+            continue;
+        }
+        frames++;
+        fps_n++;
         uint32_t now = millis();
 
-        /* Section G: button + LED */
-        int pressed = !digitalRead(PIN_BTN_CLEAR);       /* active low */
-        switch (ui_button_update(pressed, now)) {
-        case UI_EVENT_SHORT: uart_puts("clear\r\n"); ui_led_pulse(now); break;
-        case UI_EVENT_LONG:  uart_puts("long press: FPGA reset\r\n"); break;
-        default: break;
+        // 2. Stroke capture. A finished character stays up until the next touch.
+        touch_sample_t sample = { x, y, fingers > 0 };
+        if (stroke_state() == STROKE_READY && sample.touching) {
+            stroke_reset();
+            bm_points = 0;
         }
-        digitalWrite(PIN_LED, ui_led_level(now));
+        stroke_state_t prev = stroke_state();
+        stroke_state_t st   = stroke_feed(&sample, now);
+        stroke_stats_t ss;
+        stroke_get_stats(&ss);
 
-        /* Heartbeat from the smoke test, kept non-blocking */
-        if ((uint32_t)(now - last_beat) >= 1000) {
-            last_beat = now;
-            uart_puts("alive\r\n");
+        // 3. Classify every new image: live while drawing, final when the character ends
+        int final = (st == STROKE_READY && prev != STROKE_READY);
+        int live  = (st == STROKE_CAPTURING || st == STROKE_PENDING) && ss.n_points != bm_points;
+        if (final || live) {
+            const stroke_pt_t *pts;
+            uint16_t n;
+            stroke_get(&pts, &n);
+            if (rasterize(pts, n, bm, NULL) != 0) bitmap_clear(bm);
+            bm_points = ss.n_points;
+            bm_label  = final ? "final" : "live";
+            bm_dirty  = 1;
+
+            uint32_t c0  = cycles();
+            uint8_t  cls = fpga_classify(bm, counts, final);
+            cls_us = (cycles() - c0) / CYCLES_PER_US;
+            cls_n++;
+            pred = class_char(cls);                 // '?' if nothing came back
+            pred_status = (cls == FPGA_NO_CLASS) ? "no class" : "ok";
+            if (cls == FPGA_NO_CLASS) memset(counts, 0, sizeof counts);     // empty graph
+            if (final) {
+                if (text_len == TEXT_MAX) memmove(text, text + 1, --text_len);
+                text[text_len++] = pred;
+                text[text_len] = '\0';
+            }
         }
 
-        delay_ms(1);
+        // 4. UART: update the rates once a second, redraw every PRINT_MS
+        if (now - fps_t0 >= RATE_MS) {
+            fps       = fps_n  * RATE_MS / (now - fps_t0);
+            term_fps  = term_n * RATE_MS / (now - fps_t0);
+            cls_per_s = cls_n  * RATE_MS / (now - fps_t0);
+            fps_n = term_n = cls_n = 0;
+            fps_t0 = now;
+        }
+        if (now - last_print < PRINT_MS) continue;
+        last_print = now;
+        term_n++;
+        if (now - bm_drawn_at >= RATE_MS) bm_dirty = 1;     // catches a terminal opened late
+
+        serial_frame_t f = {
+            .delta = &delta[0][0], .stride = IQS5XX_MAX_RX, .n_rx = n_rx, .n_tx = n_tx,
+            .frame = frames, .i2c_fps = fps, .term_fps = term_fps,
+            .state = st, .fingers = fingers, .x = x, .y = y, .stats = ss,
+            .smoke_pass = smoke_pass, .smoke_total = SMOKE_N,
+            .pred = pred, .pred_status = pred_status,
+            .cls_per_s = cls_per_s, .cls_us = cls_us, .text = text,
+            .bm = bm, .bm_label = bm_label, .draw_bm = bm_dirty, .counts = counts,
+        };
+        serial_display_frame(&f);
+        if (bm_dirty) {
+            bm_dirty = 0;
+            bm_drawn_at = now;
+        }
     }
 }
-
-// SEGGER .init_array calls this; CMSIS provides a real implementation via
-// system_stm32l4xx.c, so no local definition is needed here.

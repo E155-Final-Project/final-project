@@ -1,3 +1,6 @@
+// rasterize.h
+// Stroke points in, 28x28 bitmap out.
+
 #ifndef RASTERIZE_H
 #define RASTERIZE_H
 
@@ -10,7 +13,7 @@ typedef struct {
     uint8_t pen_down;
 } stroke_pt_t;
 
-#define STROKE_BREAK {0,0,0}
+#define STROKE_BREAK {0, 0, 0}     // pen-up marker between strokes
 
 typedef struct {
     uint16_t n_points;
@@ -22,6 +25,7 @@ typedef struct {
     uint16_t ink;
 } rast_stats_t;
 
-int rasterize(const stroke_pt_t * pts, uint16_t n, uint64_t out[BITMAP_WORDS], rast_stats_t * st);
+// Returns 0, or -1 if there was nothing to draw. st may be NULL.
+int rasterize(const stroke_pt_t *pts, uint16_t n, uint64_t out[BITMAP_WORDS], rast_stats_t *st);
 
 #endif

@@ -1,10 +1,5 @@
 // STM32L432KC_SYSTICK.c
-// SysTick millisecond tick.
-//
-// Written for the E155 final project by Haspard Murphy.
-// SysTick is configured off the AHB/8 clock (10 MHz at SYSCLK = 80 MHz).
-// Reload = 10 000 - 1 for a 1 kHz interrupt. See ARM Cortex-M4 Generic
-// User Guide section 4.5 (SysTick).
+// 1 ms SysTick tick from the 10 MHz AHB/8 clock. Written by Haspard Murphy.
 
 #include <stm32l432xx.h>
 #include "STM32L432KC_SYSTICK.h"
@@ -18,6 +13,10 @@ void systickInit(void) {
     SysTick->VAL  = 0;
     SysTick->CTRL = SysTick_CTRL_ENABLE_Msk | SysTick_CTRL_TICKINT_Msk;
     // CLKSOURCE bit left 0 -> processor clock / 8
+
+    // Start the DWT cycle counter too, for cycles().
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 }
 
 uint32_t millis(void) {
@@ -29,6 +28,10 @@ void delay_ms(uint32_t ms) {
     while ((uint32_t)(s_millis - start) < ms) {
         __asm__ volatile ("wfi");                       // sleep until next tick
     }
+}
+
+uint32_t cycles(void) {
+    return DWT->CYCCNT;
 }
 
 // Vector matches stm32l432xx_Vectors.s (SysTick_Handler).

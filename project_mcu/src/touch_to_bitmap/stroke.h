@@ -1,3 +1,7 @@
+// stroke.h
+// Collects trackpad samples into the strokes of one character. A character
+// ends once the finger has been up for STROKE_END_GAP_MS.
+
 #ifndef STROKE_H
 #define STROKE_H
 
@@ -7,7 +11,7 @@
 typedef struct {
     uint16_t x;
     uint16_t y;
-    uint32_t touching;  /* milliseconds since stroke start */
+    uint32_t touching;  /* nonzero while a finger is down */
 } touch_sample_t;
 
 typedef enum {
@@ -24,7 +28,7 @@ typedef struct {
 } stroke_stats_t;
 
 void stroke_reset(void);
-stroke_state_t stroke_feed(const touch_sample_t *s, uint32_t now_ms);
+stroke_state_t stroke_feed(const touch_sample_t *s, uint32_t now_ms);   // one sample per frame
 stroke_state_t stroke_state(void);
 
 void stroke_get(const stroke_pt_t **pts, uint16_t *n);

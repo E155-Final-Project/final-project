@@ -31,7 +31,7 @@
       arm_target_device_name="STM32L432KC"
       arm_target_interface_type="SWD"
       c_preprocessor_definitions="ARM_MATH_CM4;STM32L432xx;__STM32L432_SUBFAMILY;__STM32L4XX_FAMILY"
-      c_user_include_directories="$(ProjectDir)/CMSIS_5/CMSIS/Core/Include;$(ProjectDir)/STM32L4xx/Device/Include;$(ProjectDir)/src;$(ProjectDir)/lib"
+      c_user_include_directories="$(ProjectDir);$(ProjectDir)/CMSIS_5/CMSIS/Core/Include;$(ProjectDir)/STM32L4xx/Device/Include;$(ProjectDir)/src;$(ProjectDir)/lib"
       debug_register_definition_file="$(ProjectDir)/STM32L4x2_Registers.xml"
       debug_stack_pointer_start="__stack_end__"
       debug_start_from_entry_point_symbol="Yes"
@@ -45,7 +45,7 @@
       target_reset_script="Reset();" />
     <configuration
       Name="Debug"
-      c_user_include_directories="$(ProjectDir)/src/app;$(ProjectDir)/src/capture;$(ProjectDir)/src/raster;$(ProjectDir)/src/fpga;$(ProjectDir)/src/ui;$(ProjectDir)/src/testdata;$(ProjectDir)/lib" />
+      c_user_include_directories="$(ProjectDir)/src/app;$(ProjectDir)/src/touchpad;$(ProjectDir)/src/touch_to_bitmap;$(ProjectDir)/src/fpga;$(ProjectDir)/src/ui;$(ProjectDir)/src/tests;$(ProjectDir)/lib" />
     <folder Name="CMSIS Files">
       <file file_name="STM32L4xx/Device/Include/stm32l4xx.h" />
       <file file_name="STM32L4xx/Device/Source/system_stm32l4xx.c">
@@ -85,38 +85,37 @@
         <file file_name="src/app/config.h" />
         <file file_name="src/app/main.c" />
       </folder>
-      <folder Name="capture">
-        <file file_name="src/capture/stroke.c" />
-        <file file_name="src/capture/stroke.h" />
+      <folder Name="touch_to_bitmap">
+        <file file_name="src/touch_to_bitmap/bitmap.c" />
+        <file file_name="src/touch_to_bitmap/bitmap.h" />
+        <file file_name="src/touch_to_bitmap/rasterize.c" />
+        <file file_name="src/touch_to_bitmap/rasterize.h" />
+        <file file_name="src/touch_to_bitmap/stroke.c" />
+        <file file_name="src/touch_to_bitmap/stroke.h" />
+      </folder>
+      <folder Name="touchpad">
+        <file file_name="src/touchpad/IQS5xx.c" />
+        <file file_name="src/touchpad/IQS5xx.h" />
       </folder>
       <folder Name="fpga">
         <file file_name="src/fpga/fpga_link.c" />
         <file file_name="src/fpga/fpga_link.h" />
-        <file file_name="src/fpga/fpga_port.h" />
-        <file file_name="src/fpga/fpga_port_stm32.c" />
         <file file_name="src/fpga/weights.c" />
         <file file_name="src/fpga/weights.h" />
       </folder>
-      <folder Name="raster">
-        <file file_name="src/raster/bitmap.h" />
-        <file file_name="src/raster/rasterize.c" />
-        <file file_name="src/raster/rasterize.h" />
-      </folder>
-      <folder Name="testdata">
-        <file file_name="src/testdata/smoke_vectors.c" />
-        <file file_name="src/testdata/smoke_vectors.h" />
-        <file file_name="src/testdata/strokes_mcu.c" />
-        <file file_name="src/testdata/strokes_mcu.h" />
+      <folder Name="tests">
+        <file file_name="src/tests/mcu_tests.c" />
+        <file file_name="src/tests/mcu_tests.h" />
+        <file file_name="src/tests/smoke_vectors.c" />
+        <file file_name="src/tests/smoke_vectors.h" />
+        <file file_name="src/tests/strokes_mcu.c" />
+        <file file_name="src/tests/strokes_mcu.h" />
       </folder>
       <folder Name="ui">
-        <file file_name="src/ui/bitmap_print.c" />
-        <file file_name="src/ui/bitmap_print.h" />
         <file file_name="src/ui/classes.c" />
         <file file_name="src/ui/classes.h" />
-        <file file_name="src/ui/live_view.c" />
-        <file file_name="src/ui/live_view.h" />
-        <file file_name="src/ui/ui.c" />
-        <file file_name="src/ui/ui.h" />
+        <file file_name="src/ui/serial_display.c" />
+        <file file_name="src/ui/serial_display.h" />
       </folder>
     </folder>
     <folder Name="System Files">
