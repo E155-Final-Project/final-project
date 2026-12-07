@@ -52,3 +52,6 @@ set_io btn_space 21
 set_io sck_out  19
 set_io mosi_out 18
 set_io cs_n_out 11
+
+# --- Latency Logic Analyzer Probe ---
+set_io lat_probe 15

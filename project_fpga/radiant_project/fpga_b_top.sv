@@ -27,18 +27,20 @@
 // slides right.
 
 module fpga_b_top #(
-    parameter bit DEMO_MODE = 1
+    parameter bit DEMO_MODE = 0
 ) (
     input  logic       sck,         // from FPGA_A
     input  logic       mosi,
     input  logic       cs_n,
     input  logic       btn_del,     // delete pushbutton, active-low
+    input  logic       btn_space,   // space pushbutton, active-low
     output logic [6:0] seg,
     output logic [7:0] dig_a,
     output logic [7:0] dig_b,
     output logic       sck_out,     // cascade to FPGA_B_2
     output logic       mosi_out,
-    output logic       cs_n_out
+    output logic       cs_n_out,
+    output logic       lat_probe
 );
     // ---------------- Clock (SB_HFOSC, 24 MHz) ----------------
     // Dropped from 48 MHz: nextpnr fmax hit ~33 MHz with the 64-entry
@@ -191,6 +193,18 @@ module fpga_b_top #(
         .digit_a     (dig_a),
         .digit_b     (dig_b)
     );
+
+    // Latency probe: when a classified char lands in chars[7], pulse lat_probe
+    // high for 2^16 / 24 MHz ≈ 2.73 ms so it's visible at 1 ms/div on the scope.
+
+    logic [15:0] probe_cnt;
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) probe_cnt <= 16'd0;
+        else if (append) probe_cnt <= 16'hFFFF;
+        else if (|probe_cnt) probe_cnt <= probe_cnt - 16'd1;
+    end
+    assign lat_probe = |probe_cnt;
 
     // ---------------- SPI cascade master to FPGA_B_2 ----------------
     // pop_valid and del_eff cannot co-pulse (enforced inside char_shift),
