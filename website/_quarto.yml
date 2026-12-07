@@ -11,6 +11,8 @@ website:
         text: Proposal
       - href: midpoint.qmd
         text: Midpoint
+      - href: final-report.qmd
+        text: Final Report
       - href: blog.qmd
         text: Blog
       - href: team.qmd
