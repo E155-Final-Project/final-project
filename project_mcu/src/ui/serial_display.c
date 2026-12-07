@@ -120,9 +120,9 @@ void serial_display_frame(const serial_frame_t *f)
     // touchpad: Tx x Rx grid turned to match the pad
     cursor_to(ROW_PANES - 1, 1);
     put_padded("touchpad (. o #)", COL_GLYPH - 1);
-    for (int i = 0, rx = f->n_rx - 1; rx >= 0; rx--, i++) {
-        cursor_to(ROW_PANES + i, 1);
-        for (int tx = f->n_tx - 1; tx >= 0; tx--) {
+    for (int rx = 0; rx < f->n_rx; rx++) {
+        cursor_to(ROW_PANES + rx, 1);
+        for (int tx = 0; tx < f->n_tx; tx++) {
             int16_t d = f->delta[tx * f->stride + rx];
             out(d > DELTA_HIGH ? '#' : d >= DELTA_LOW ? 'o' : '.');
             out(' ');

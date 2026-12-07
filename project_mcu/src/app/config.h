@@ -15,16 +15,16 @@
 #define RAST_INK        12      // brush radius, in sub-pixels
 #define RAST_THRESHOLD  128     // gray at or above this is ink, same as training
 
-/* Touchpad orientation: the pad is mounted 180 degrees turned.
- * Host tests replay old Trill strokes, so they override these with 0/0/0. */
+/* Touchpad orientation: raw axes as-is, so the top is the opposite long side
+ * from the old 180-degree setting (2026-12-06). */
 #ifndef RAST_SWAP_XY
 #define RAST_SWAP_XY    0
 #endif
 #ifndef RAST_FLIP_X
-#define RAST_FLIP_X     1
+#define RAST_FLIP_X     0
 #endif
 #ifndef RAST_FLIP_Y
-#define RAST_FLIP_Y     1
+#define RAST_FLIP_Y     0
 #endif
 
 _Static_assert(RAST_TARGET_PX * RAST_SUB > 2 * RAST_INK, "brush is wider than the character");
