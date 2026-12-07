@@ -11,7 +11,7 @@
 # --- SPI from FPGA_A ---
 set_io sck    2
 set_io mosi   3
-set_io cs_n   4``
+set_io cs_n   4
 
 # --- Shared segment bus (display cathodes) ---
 set_io seg[0] 23   # disp 14
