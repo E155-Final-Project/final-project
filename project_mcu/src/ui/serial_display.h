@@ -11,7 +11,7 @@
 /* Character output: uart_putc on the MCU, fputc on the laptop. */
 typedef void (*char_out_function)(char c);
 
-/* One frame of the live ANSI terminal view (22 rows x 72 columns). */
+/* One frame of the live ANSI terminal view (23 rows x 110 columns). */
 typedef struct {
     const int16_t   *delta;             /* touchpad: delta[tx * stride + rx] */
     uint8_t          stride, n_rx, n_tx;
@@ -31,6 +31,7 @@ typedef struct {
     const uint64_t  *bm;                /* 28x28 image, drawn only when draw_bm */
     const char      *bm_label;
     int              draw_bm;
+    const uint16_t  *counts;            /* 47 class counts for the bar graph, NULL: none */
 } serial_frame_t;
 
 void serial_display_begin(char_out_function out);   /* clear screen, hide cursor */

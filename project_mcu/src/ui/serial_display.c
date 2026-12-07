@@ -3,6 +3,7 @@
 
 #include <string.h>
 #include "serial_display.h"
+#include "classes.h"
 
 #define DELTA_LOW  100      // touchpad: '.' below, 'o' up to DELTA_HIGH, '#' above
 #define DELTA_HIGH 500
@@ -12,6 +13,14 @@
 #define COL_GLYPH  30
 #define COL_BM     44
 #define BM_ROWS    (BITMAP_WIDTH / 2)
+
+// Bar graph of the top classes, right of the 28x28 box. Each letter is GRAPH_UNIT
+// counts, so the y labels land on whole rows; 17 rows tops out at 425.
+#define COL_GRAPH  76
+#define GRAPH_TOP  5
+#define GRAPH_ROWS 17
+#define GRAPH_UNIT 25
+#define GRAPH_BARS 10
 
 static char_out_function out;
 
@@ -72,6 +81,39 @@ static const uint8_t FONT[][7] = {
 
 static const char *const STATE[] = { "IDLE", "CAPTURING", "PENDING", "READY" };
 
+// Top GRAPH_BARS classes, highest first, each bar drawn with its own letter
+static void draw_graph(const uint16_t counts[NUM_CLASSES])
+{
+    uint8_t  top[GRAPH_BARS];
+    uint64_t used = 0;
+    for (int b = 0; b < GRAPH_BARS; b++) {
+        int best = -1;
+        for (int c = 0; c < NUM_CLASSES; c++)       // lower class wins a tie, like the FPGA
+            if (!((used >> c) & 1) && (best < 0 || counts[c] > counts[best])) best = c;
+        used |= (uint64_t)1 << best;
+        top[b] = (uint8_t)best;
+    }
+
+    for (int k = GRAPH_ROWS; k >= 1; k--) {         // k = height of this row, in letters
+        cursor_to(GRAPH_TOP + GRAPH_ROWS - k, COL_GRAPH);
+        if (k * GRAPH_UNIT % 100 == 0) { put_u32((uint32_t)(k * GRAPH_UNIT)); out('+'); }
+        else put_str("   |");
+        for (int b = 0; b < GRAPH_BARS; b++) {
+            char ch = (counts[top[b]] + GRAPH_UNIT / 2) / GRAPH_UNIT >= k ? class_char(top[b]) : ' ';
+            out(ch); out(ch); out(' ');
+        }
+    }
+
+    cursor_to(GRAPH_TOP + GRAPH_ROWS, COL_GRAPH);
+    put_str("  0+");
+    for (int i = 0; i < 3 * GRAPH_BARS; i++) out('-');
+    cursor_to(GRAPH_TOP + GRAPH_ROWS + 1, COL_GRAPH + 4);
+    for (int b = 0; b < GRAPH_BARS; b++) {
+        out(counts[top[b]] ? class_char(top[b]) : ' ');
+        put_str("  ");
+    }
+}
+
 void serial_display_begin(char_out_function o)
 {
     out = o;
@@ -80,7 +122,7 @@ void serial_display_begin(char_out_function o)
 
 void serial_display_end(void)
 {
-    cursor_to(ROW_PANES + BM_ROWS + 2, 1);
+    cursor_to(GRAPH_TOP + GRAPH_ROWS + 2, 1);
     put_str("\x1b[?25h");
 }
 
@@ -159,6 +201,8 @@ void serial_display_frame(const serial_frame_t *f)
         }
         out('|');
     }
+
+    if (f->counts) draw_graph(f->counts);
 }
 
 void bitmap_print(const uint64_t bm[BITMAP_WORDS], char_out_function o)

@@ -44,7 +44,7 @@ int main(void)
     uint8_t  n_rx = 0, n_tx = 0, fingers = 0;
     uint16_t x = 0, y = 0, bm_points = 0;
     static uint64_t bm[BITMAP_WORDS];
-    uint16_t counts[NUM_CLASSES];
+    uint16_t counts[NUM_CLASSES] = {0};
     const char *bm_label = "(draw something)", *pred_status = "idle";
     char     pred = '-', text[TEXT_MAX + 1] = "";
     int      text_len = 0, bm_dirty = 1, err = 1;
@@ -104,6 +104,7 @@ int main(void)
             cls_n++;
             pred = class_char(cls);                 // '?' if nothing came back
             pred_status = (cls == FPGA_NO_CLASS) ? "no class" : "ok";
+            if (cls == FPGA_NO_CLASS) memset(counts, 0, sizeof counts);     // empty graph
             if (final) {
                 if (text_len == TEXT_MAX) memmove(text, text + 1, --text_len);
                 text[text_len++] = pred;
@@ -131,7 +132,7 @@ int main(void)
             .smoke_pass = smoke_pass, .smoke_total = SMOKE_N,
             .pred = pred, .pred_status = pred_status,
             .cls_per_s = cls_per_s, .cls_us = cls_us, .text = text,
-            .bm = bm, .bm_label = bm_label, .draw_bm = bm_dirty,
+            .bm = bm, .bm_label = bm_label, .draw_bm = bm_dirty, .counts = counts,
         };
         serial_display_frame(&f);
         if (bm_dirty) {
