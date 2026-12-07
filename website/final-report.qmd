@@ -132,11 +132,6 @@ digit-common lines. Two modules per FPGA_B.
 - **Driver board schematic:** @fig-schematic-display-driver.
 - **Pinout convention:** documented in the per-FPGA PCF files.
 
-### VGA output *(if demoed)*
-
-An 8-resistor DAC on FPGA_A generates 640×480@60 Hz over a DE-15 connector.
-*(Delete this subsection if VGA did not make it into the final demo.)*
-
 ## Results
 
 ### Functional
@@ -171,8 +166,7 @@ An 8-resistor DAC on FPGA_A generates 640×480@60 Hz over a DE-15 connector.
 | Azoteq IQS5xx trackpad (TPS65) | 1 | Azoteq | *(TBD)* |
 | Lumex LDQ-N514RI 14-seg × 4 module | 4 | Lumex | *(TBD)* |
 | 74HCT-series segment buffers | *(TBD)* | TI / NXP | *(TBD)* |
-| DE-15 female VGA connector | 1 | — | *(TBD)* |
-| Resistors (VGA DAC, pull-ups) | — | — | — |
+| Resistors (pull-ups, bias) | — | — | — |
 | Breadboard + jumpers | — | — | — |
 | USB cables, PSU, etc. | — | — | — |
 
