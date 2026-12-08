@@ -1,7 +1,6 @@
 // seg_decoder.sv
 // FPGA_B: ASCII character -> 14-segment + decimal point pattern.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
 //
 // Output: 15 bits, 1 = segment lit (logical; polarity handled in scan_fsm).
 //   Bit map:
@@ -12,7 +11,7 @@
 //   + space (8'h20) = all off. Any other byte -> all segments on, loud enough
 //   to spot an un-mapped class at a glance.
 //
-// Several glyphs are physically identical on 14 segments (0/O, 5/S, 8/B, 9/g,
+// Several glyphs are physically identical on 14 segments (0/O, 5/S, 9/g,
 // F/f) and are left ambiguous by design.
 
 module seg_rom (

@@ -2,8 +2,6 @@
 // FPGA_B: 16-phase scan driver for 2 x 4-digit 14-segment duplex displays
 // sharing one 7-bit segment bus.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
-//
 // Phase layout (phase[3:0]):
 //   phase[3]   = module select  (0 = module A, 1 = module B)
 //   phase[2:1] = digit in module (0..3)
@@ -11,7 +9,8 @@
 //
 // Scan math:
 //   - 200 Hz per common x 16 phases = 3.2 kHz phase rate
-//   - 312.5 us per phase = 15,000 cycles at 48 MHz
+//   - PHASE_CYCLES = 15,000 clk cycles -> 625 us per phase at 24 MHz
+//     (CLK_HZ parameter below still names 48 MHz, but actual clk is 24 MHz)
 //   - BLANK_US of each phase: all commons off while the bus settles, so the
 //     old segment pattern can't ghost onto the next common
 //

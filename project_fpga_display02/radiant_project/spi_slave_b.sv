@@ -1,8 +1,6 @@
 // spi_slave.sv
 // FPGA_B: receives character frames from FPGA_A over a 3-wire SPI link.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
-//
 // Link:
 //   - 3 wires from FPGA_A: sck, mosi, cs_n (active low). No MISO.
 //   - SPI Mode 0 (sample mosi on sck rising edge), LSB first (per MCU link).
@@ -12,11 +10,11 @@
 //   - Frames with any length other than 16 bits are silently discarded.
 //
 // Approach: oversample. sck, mosi, cs_n each pass through a 2-flop
-// synchronizer into the 48 MHz clk domain; a third stage on sck and cs_n
-// supports edge detection. 48 MHz / 5 MHz sck = ~10x oversampling.
+// synchronizer into the 24 MHz clk domain; a third stage on sck and cs_n
+// supports edge detection. 24 MHz / 1.5 MHz cascade sck = 16x oversampling.
 
 module spi_slave (
-    input  logic       clk,          // 48 MHz
+    input  logic       clk,          // 24 MHz
     input  logic       rst_n,
     input  logic       sck,          // async from FPGA_A
     input  logic       mosi,

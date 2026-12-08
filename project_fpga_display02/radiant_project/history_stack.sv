@@ -1,8 +1,6 @@
 // history_stack.sv
 // Ring-buffer LIFO stack for the delete-undo feature.
 //
-// Author: Haspard Murphy   Created: 2026-12-03
-//
 // Push on cascade-send (append cascading outward); pop on confirmed
 // delete. When full, a new push overwrites the oldest entry (wptr wraps),
 // so the stack always holds the most recent DEPTH chars of history.

@@ -2,8 +2,6 @@
 // FPGA_B_2 top level: receives characters from FPGA_B over SPI and drives
 // 2 more 4-digit 14-seg duplex displays (modules C and D).
 //
-// Author: Haspard Murphy   Created: 2026-12-02   Updated: 2026-12-03
-//
 // Data path:
 //   FPGA_B.spi_master_cascade -> this.spi_slave -> {append, clear, delete}
 //       decode -> char_shift -> seg_rom -> scan_fsm -> pins
@@ -17,8 +15,7 @@
 // this FPGA's chars[0] (otherwise lost to void) are pushed. On delete,
 // the stack pops to fill chars[0]. Independent of FPGA_B's stack.
 //
-// No DEMO_MODE here: FPGA_B_2 is purely a cascade receiver. Flash FPGA_B
-// in DEMO_MODE and its cascade link drives FPGA_B_2.
+// No DEMO_MODE: FPGA_B_2 is purely a cascade receiver.
 
 module fpga_b_2_top (
     input  logic       sck,         // from FPGA_B cascade master
