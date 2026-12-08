@@ -1,15 +1,7 @@
 // debouncer.sv
 // Button debouncer for the delete pushbutton.
 //
-// Author: Haspard Murphy   Created: 2026-12-03   (PLACEHOLDER)
-//
-// Replace this with your previous-lab debouncer if you prefer. Contract
-// expected by fpga_b_top:
-//   - btn_n is active-low raw input (1 idle, 0 pressed).
-//   - press_pulse is one clock cycle wide on each confirmed released->pressed
-//     transition. Nothing fires on release.
-//
-// This implementation: 2-FF synchronizer, then 4 agreeing samples at an
+// 2-FF synchronizer, then 4 agreeing samples at an
 // interval set by SAMPLE_BITS. At 48 MHz with SAMPLE_BITS = 17, samples
 // arrive every 2^17 cycles (~2.73 ms), so a full transition settles in
 // about 4 * 2.73 ~= 11 ms.

@@ -6,25 +6,11 @@
 //
 // Data path:
 //   spi_slave -> cmd decode -> char_shift -> seg_rom -> scan_fsm -> pins
-//                                 ^                       |
-//                                 +------ rd_digit -------+
-//
-//   On append: chars[0] leaves char_shift and is BOTH
-//     - pushed onto history_stack (for future delete-undo), AND
-//     - cascaded to FPGA_B_2 via spi_master_cascade (cmd 0x01).
-//
-//   On delete (debounced button press):
-//     - history_stack pops; its top feeds char_shift.undelete_char,
-//     - char_shift shifts right so chars[0] <= undelete_char,
-//     - spi_master_cascade sends cmd 0x03 to FPGA_B_2.
+//                                
 //
 // Clock: SB_HFOSC at 48 MHz. Reset: 15-cycle power-on counter.
 //
-// DEMO_MODE = 1: scroll 0-9, A-Z into char_shift at ~250 ms per step,
-// instead of using SPI from FPGA_A. Delete button and cascade still work
-// in DEMO_MODE, so pressing the button during the scroll pulls old chars
-// back from history and the whole 16-char ticker (FPGA_B_2 included)
-// slides right.
+// DEMO_MODE = 1: scroll 0-9, A-Z into char_shift at ~250 ms per step
 
 module fpga_b_top #(
     parameter bit DEMO_MODE = 0

@@ -1,8 +1,6 @@
 // seg_decoder.sv
 // FPGA_B: ASCII character -> 14-segment + decimal point pattern.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
-//
 // Output: 15 bits, 1 = segment lit (logical; polarity handled in scan_fsm).
 //   Bit map:
 //     [0]=A  [1]=B  [2]=C  [3]=D  [4]=E  [5]=F  [6]=G1 [7]=G2
@@ -12,7 +10,7 @@
 //   + space (8'h20) = all off. Any other byte -> all segments on, loud enough
 //   to spot an un-mapped class at a glance.
 //
-// Several glyphs are physically identical on 14 segments (0/O, 5/S, 8/B, 9/g,
+// Several glyphs are physically identical on 14 segments (0/O, 5/S, 9/g,
 // F/f) and are left ambiguous by design.
 
 module seg_rom (
@@ -35,9 +33,9 @@ module seg_rom (
 
             // Uppercase
             "A": segs = 15'h00F7;  // A B C E F G1 G2
-            "B": segs = 15'h128F;  // A B C D G2 J K L M 0001 0010 1000 1111 
+            "B": segs = 15'h128F;  // A B C D G2 J K L M  
             "C": segs = 15'h0039;  // A D E F
-            "D": segs = 15'h120F;  // A B C D J K L M  0001 0010 0000 1111
+            "D": segs = 15'h120F;  // A B C D J K L M 
             "E": segs = 15'h00F9;  // A D E F G1 G2
             "F": segs = 15'h00F1;  // A E F G1 G2
             "G": segs = 15'h00BD;  // A C D E F G2
@@ -62,7 +60,7 @@ module seg_rom (
             "Z": segs = 15'h2409;  // A D K N
 
             // Lowercase (EMNIST Balanced subset)
-            "a": segs = 15'h00DC;  // C D E G1 G2
+            "a": segs = 15'h00DC;  // C D E G1 G2 
             "b": segs = 15'h00FC;  // C D E F G1 G2
             "d": segs = 15'h00DE;  // B C D E G1 G2
             "e": segs = 15'h00FB;  // A B D E F G1 G2

@@ -9451,7 +9451,7 @@
 				)
 			)
 		)
-		(property "Value" "SW_Push"
+		(property "Value" "RESET"
 			(at 41.91 59.69 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10495,7 +10495,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R_US"
+		(property "Value" "470Ω"
 			(at 168.91 133.3499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10736,7 +10736,7 @@
 				)
 			)
 		)
-		(property "Value" "R_US"
+		(property "Value" "5.6kΩ"
 			(at 148.59 38.1 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10816,7 +10816,7 @@
 				)
 			)
 		)
-		(property "Value" "R_US"
+		(property "Value" "12kΩ"
 			(at 154.94 137.16 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11252,7 +11252,7 @@
 				)
 			)
 		)
-		(property "Value" "R_US"
+		(property "Value" "130Ω"
 			(at 165.1 31.75 90)
 			(show_name no)
 			(do_not_autoplace no)

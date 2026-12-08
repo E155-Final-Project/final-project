@@ -1,6 +1,5 @@
 # fpga_b_top.pcf
 # iCE40 UP5K SG48 pin constraints for FPGA_B (nextpnr-ice40)
-# Author: Haspard Murphy   Created: 2026-11-23   Updated: 2026-12-04
 #
 # Column 1: FPGA signal.  Column 2: UP5K SG48 pin.
 # Trailing comment "disp X" = the Lumex LDQ-N514RI pin that signal lands

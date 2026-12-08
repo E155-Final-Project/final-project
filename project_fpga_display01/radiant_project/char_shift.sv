@@ -1,8 +1,6 @@
 // char_shift.sv
 // FPGA_B / FPGA_B_2: 8-character rolling log shown on the 2x 4-digit 14-seg bank.
 //
-// Author: Haspard Murphy   Created: 2026-11-11   Updated: 2026-12-03
-//
 // Behavior:
 //   - append : newest char enters at chars[7]; everything shifts one place
 //              toward chars[0]; chars[0]'s old value drops off. That dropped
@@ -15,8 +13,6 @@
 //   - Reset  : same as clear.
 //
 // Priority if multiple pulses arrive the same cycle: clear > delete > append.
-// pop_valid is suppressed when clear or delete would win, so a downstream
-// cascade only sees real pop events.
 
 module char_shift (
     input  logic       clk,

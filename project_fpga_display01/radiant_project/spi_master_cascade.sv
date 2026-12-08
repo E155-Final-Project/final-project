@@ -1,8 +1,6 @@
 // spi_master_cascade.sv
 // SPI master for the FPGA_B -> FPGA_B_2 cascade link.
 //
-// Author: Haspard Murphy   Created: 2026-12-03
-//
 // Mode 0, LSB-first, 2-byte frame: [cmd][data].
 //   First byte on wire is cmd (LSB first), second byte is data (LSB first).
 //   Matches spi_slave_b expected format on the receiving FPGA.
@@ -13,11 +11,6 @@
 // slave samples on SCK rising edge, master shifts on SCK falling edge.
 // CS asserts one half-period before the first rising edge and deasserts
 // one half-period after the last falling edge.
-//
-// Back-to-back: a new tx_start while busy=1 is silently dropped. Given
-// debounced button presses >= ~11 ms apart and FPGA_A SPI frames tens of
-// us apart, a cascade frame (< 6 us at CLKS_PER_HALF=8) never collides
-// in this project. Add a pending FIFO here if that changes.
 
 module spi_master_cascade #(
     parameter int CLKS_PER_HALF = 8   // 48 MHz / (2 * CLKS_PER_HALF) = 3 MHz SCK
@@ -97,7 +90,7 @@ module spi_master_cascade #(
                     sck_r <= 1'b0;
                     if (cnt == CLKS_PER_HALF - 1) begin
                         cnt   <= '0;
-                        cs_r  <= 1'b1;
+                        cs_r  <= 1'b1;                  // deassert CS and return to IDLE           
                         state <= IDLE;
                     end else cnt <= cnt + 1'b1;
                 end

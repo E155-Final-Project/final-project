@@ -2,8 +2,6 @@
 // FPGA_B: 16-phase scan driver for 2 x 4-digit 14-segment duplex displays
 // sharing one 7-bit segment bus.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
-//
 // Phase layout (phase[3:0]):
 //   phase[3]   = module select  (0 = module A, 1 = module B)
 //   phase[2:1] = digit in module (0..3)

@@ -1,10 +1,8 @@
 // spi_slave.sv
 // FPGA_B: receives character frames from FPGA_A over a 3-wire SPI link.
 //
-// Author: Haspard Murphy   Created: 2026-11-11
-//
 // Link:
-//   - 3 wires from FPGA_A: sck, mosi, cs_n (active low). No MISO.
+//   - 3 wires from FPGA_A: sck, mosi, cs_n (active low). No MISO. (Read only)
 //   - SPI Mode 0 (sample mosi on sck rising edge), LSB first (per MCU link).
 //   - One frame per cs_n-low period: 2 bytes, [cmd][char]
 //       cmd 0x01 = APPEND char to the log
@@ -32,9 +30,16 @@ module spi_slave (
     logic cs_s0,  cs_s1,  cs_s2;
 
     always_ff @(posedge clk) begin
-        sck_s0  <= sck;    sck_s1  <= sck_s0;   sck_s2  <= sck_s1;
-        mosi_s0 <= mosi;   mosi_s1 <= mosi_s0;
-        cs_s0   <= cs_n;   cs_s1   <= cs_s0;    cs_s2   <= cs_s1;
+        sck_s0  <= sck;    
+        sck_s1  <= sck_s0;   
+        sck_s2  <= sck_s1;
+
+        mosi_s0 <= mosi;   
+        mosi_s1 <= mosi_s0;
+
+        cs_s0   <= cs_n;   
+        cs_s1   <= cs_s0;    
+        cs_s2   <= cs_s1;
     end
 
     logic sck_rising, cs_rising;
