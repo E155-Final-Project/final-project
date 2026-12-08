@@ -12,6 +12,7 @@
 #define BITMAP_WORDS  ((BITMAP_PIXELS + 63) / 64)        // 13
 #define BITMAP_BYTES  (BITMAP_WORDS * 8)                 // 104
 
+// row and col are 0..27 (not checked)
 int     bitmap_get(const uint64_t bm[BITMAP_WORDS], int row, int col);
 void    bitmap_set(uint64_t bm[BITMAP_WORDS], int row, int col);
 void    bitmap_clear(uint64_t bm[BITMAP_WORDS]);

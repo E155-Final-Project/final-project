@@ -19,10 +19,9 @@
 
 #define PRINT_MS       50       // redraw the terminal at most this often
 #define RATE_MS        1000     // window for the per-second rates
-#define RDY_TIMEOUT_MS 500      // longest wait for the trackpad's next frame
-#define RETRY_MS       100      // wait before retrying a trackpad that won't start
 #define TEXT_MAX       60       // finished characters kept, oldest dropped
 
+/* Clock, SysTick and UART, then the SPI link and done interrupt for the FPGA. */
 static void board_init(void)
 {
     configureClock();                               // 80 MHz
@@ -35,6 +34,8 @@ static void board_init(void)
     extiInit();                                     // FPGA done interrupt
 }
 
+/* Loads the FPGA, starts the trackpad, then loops forever turning trackpad
+ * frames into characters on the terminal. */
 int main(void)
 {
     board_init();
@@ -47,30 +48,22 @@ int main(void)
     uint16_t counts[NUM_CLASSES] = {0};
     const char *bm_label = "(draw something)", *pred_status = "idle";
     char     pred = '-', text[TEXT_MAX + 1] = "";
-    int      text_len = 0, bm_dirty = 1, err = 1;
+    int      text_len = 0, bm_dirty = 1;
     uint32_t frames = 0, fps = 0, fps_n = 0, term_fps = 0, term_n = 0, cls_per_s = 0, cls_n = 0, cls_us = 0;
     uint32_t fps_t0 = millis(), last_print = 0, bm_drawn_at = 0;
 
     bitmap_clear(bm);
     stroke_reset();
+    iqs5xx_init();
+    iqs5xx_size(&n_rx, &n_tx);
+    serial_display_begin(uart_putc);
 
     for (;;) {
-        // 1. Trackpad: keep trying to start it, then read one frame
-        if (err) {
-            if ((err = iqs5xx_init())) {
-                uart_puts("trackpad init failed, err="); uart_print_u32((uint32_t)err); uart_puts("\r\n");
-                delay_ms(RETRY_MS);
-                continue;
-            }
-            iqs5xx_size(&n_rx, &n_tx);
-            serial_display_begin(uart_putc);
-        }
-        if ((err = iqs5xx_wait_rdy(RDY_TIMEOUT_MS)) || (err = iqs5xx_read_delta(delta)) ||
-            (err = iqs5xx_read_xy(&fingers, &x, &y)) || (err = iqs5xx_end_window())) {
-            serial_display_end();
-            uart_puts("trackpad read failed, err="); uart_print_u32((uint32_t)err); uart_puts("\r\n");
-            continue;
-        }
+        // 1. Trackpad: wait for the next frame, read it, close the window
+        iqs5xx_wait_rdy();
+        iqs5xx_read_delta(delta);
+        iqs5xx_read_xy(&fingers, &x, &y);
+        iqs5xx_end_window();
         frames++;
         fps_n++;
         uint32_t now = millis();

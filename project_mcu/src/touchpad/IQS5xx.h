@@ -291,23 +291,23 @@
 
 #define IQS5XX_MAX_RX          10      // the IQS550 grid is up to 10 Rx x 15 Tx
 #define IQS5XX_MAX_TX          15
-#define IQS5XX_BOOT_TIMEOUT_MS 500     // reset to first RDY
 
-// Register access. Only valid inside a comms window (RDY high).
-int  iqs5xx_read(uint16_t address, uint8_t *data, uint16_t n);
-int  iqs5xx_write(uint16_t address, uint16_t data);
+// Register access, high byte first. Only valid inside a comms window (RDY high).
+void iqs5xx_read(uint16_t address, uint8_t *data, uint16_t n);
+void iqs5xx_write(uint16_t address, uint16_t data);
 
-// Reset the chip, set it up for fast streaming. Returns an I2C_* code.
-int  iqs5xx_init(void);
-void iqs5xx_reset(void);
+// Resets the chip and sets it up to stream (Active mode, 1 ms scans, no
+// gestures). Blocks until the chip has booted.
+void iqs5xx_init(void);
+void iqs5xx_reset(void);                    // NRST low for 1 ms
 
 // One frame: wait for RDY, read, then close the window.
-int  iqs5xx_wait_rdy(uint32_t timeout_ms);
-int  iqs5xx_read_delta(int16_t delta[IQS5XX_MAX_TX][IQS5XX_MAX_RX]);
-int  iqs5xx_read_xy(uint8_t *fingers, uint16_t *x, uint16_t *y);   // x, y only valid with fingers > 0
-int  iqs5xx_end_window(void);
+void iqs5xx_wait_rdy(void);
+void iqs5xx_read_delta(int16_t delta[IQS5XX_MAX_TX][IQS5XX_MAX_RX]);   // only the pad's Tx x Rx corner
+void iqs5xx_read_xy(uint8_t *fingers, uint16_t *x, uint16_t *y);   // x, y only valid with fingers > 0
+void iqs5xx_end_window(void);               // returns once RDY drops, so the next wait sees a new frame
 
-// Pad size found during iqs5xx_init().
+// Pad size found during iqs5xx_init(), or 10 x 15 if the chip reported nonsense.
 void iqs5xx_size(uint8_t *n_rx, uint8_t *n_tx);
 
 #endif

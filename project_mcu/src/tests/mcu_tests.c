@@ -5,7 +5,6 @@
 
 #include "STM32L432KC.h"
 #include "pins.h"
-#include "IQS5xx.h"
 #include "mcu_tests.h"
 
 #include "bitmap.h"
@@ -16,9 +15,7 @@
 #include "smoke_vectors.h"
 #include "strokes_mcu.h"
 
-#define FPGA_BOOT_MS   500      // FPGA_A needs this long to load its bitstream from flash
-#define I2C_ADDR_FIRST 0x08     // 7-bit addresses that aren't reserved
-#define I2C_ADDR_LAST  0x77
+#define FPGA_BOOT_MS 500    // FPGA_A needs this long to load its bitstream from flash
 
 // These print with the uart_* helpers because this build's snprintf ignores
 // field widths ("%2d" comes out as "d").
@@ -72,32 +69,4 @@ void test_raster_print(void)
 
     bitmap_print(bm, uart_putc);
     uart_puts("-- end bitmap --\r\n\r\n");
-}
-
-void test_i2c_scan(void)
-{
-    // An idle bus reads SCL=1 SDA=1; a 0 means a short or a device holding the line
-    uart_puts("-- I2C scan --  SCL="); uart_print_u32((uint32_t)digitalRead(PIN_I2C_SCL));
-    uart_puts(" SDA=");  uart_print_u32((uint32_t)digitalRead(PIN_I2C_SDA));
-    uart_puts(" RDY=");  uart_print_u32((uint32_t)digitalRead(PIN_I2C_RDY));
-    uart_puts(" NRST="); uart_print_u32((uint32_t)digitalRead(PIN_I2C_NRST));
-    uart_puts("\r\n");
-
-    int found = 0;
-    i2cSetDebug(0);                     // empty addresses NACK; no need to log each one
-    for (uint8_t a = I2C_ADDR_FIRST; a <= I2C_ADDR_LAST; a++) {
-        int err = i2cWrite(a, 0, 0);    // address only: an ACK means something is there
-        if (err == I2C_OK) {
-            uart_puts("  ACK @ 0x"); uart_print_hex8(a);
-            if (a == IQS5XX_ADDR) uart_puts(" (IQS5xx)");
-            uart_puts("\r\n");
-            found++;
-        } else if (a == IQS5XX_ADDR) {
-            uart_puts("  IQS5xx @ 0x"); uart_print_hex8(a);
-            uart_puts(" no ACK, err="); uart_print_u32((uint32_t)err); uart_puts("\r\n");
-        }
-    }
-    i2cSetDebug(1);
-    uart_puts("-- scan done, found="); uart_print_u32((uint32_t)found);
-    uart_puts(" --\r\n\r\n");
 }
