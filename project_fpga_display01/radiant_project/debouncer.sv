@@ -2,9 +2,9 @@
 // Button debouncer for the delete pushbutton.
 //
 // 2-FF synchronizer, then 4 agreeing samples at an
-// interval set by SAMPLE_BITS. At 48 MHz with SAMPLE_BITS = 17, samples
-// arrive every 2^17 cycles (~2.73 ms), so a full transition settles in
-// about 4 * 2.73 ~= 11 ms.
+// interval set by SAMPLE_BITS. At 24 MHz clk with SAMPLE_BITS = 17, samples
+// arrive every 2^17 cycles (~5.46 ms), so a full transition settles in
+// about 4 * 5.46 ~= 22 ms.
 
 module debouncer #(
     parameter int SAMPLE_BITS = 17

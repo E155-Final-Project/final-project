@@ -1,6 +1,6 @@
 // BNN_spi_b.sv
 // Sends each finished character to FPGA_B as one 16-bit frame, [0x01 APPEND][ASCII],
-// LSB first, SPI mode 0. FPGA_B oversamples at 48 MHz, so each state is held
+// LSB first, SPI mode 0. FPGA_B oversamples at 24 MHz, so each state is held
 // SCK_HALF_CYCLES clocks (1 MHz sck from 12 MHz).
 
 module BNN_spi_b #(parameter int SCK_HALF_CYCLES = 6) (

@@ -13,7 +13,7 @@
 // one half-period after the last falling edge.
 
 module spi_master_cascade #(
-    parameter int CLKS_PER_HALF = 8   // 48 MHz / (2 * CLKS_PER_HALF) = 3 MHz SCK
+    parameter int CLKS_PER_HALF = 8   // 24 MHz / (2 * CLKS_PER_HALF) = 1.5 MHz SCK
 ) (
     input  logic       clk,
     input  logic       rst_n,

@@ -7,9 +7,11 @@
 //   phase[2:1] = digit in module (0..3)
 //   phase[0]   = bank            (0 = upper common, 1 = lower common)
 //
-// Scan math:
-//   - 200 Hz per common x 16 phases = 3.2 kHz phase rate
-//   - 312.5 us per phase = 15,000 cycles at 48 MHz
+// Scan math (CLK_HZ parameter still names 48 MHz; actual clk is 24 MHz, so
+// every wall-clock figure below is double the nominal / halved refresh):
+//   - nominal 200 Hz per common x 16 phases = 3.2 kHz phase rate
+//     actual refresh @ 24 MHz clk  = 100 Hz per common, 1.6 kHz phase rate
+//   - PHASE_CYCLES = 15,000 clk cycles -> 625 us per phase at 24 MHz
 //   - BLANK_US of each phase: all commons off while the bus settles, so the
 //     old segment pattern can't ghost onto the next common
 //

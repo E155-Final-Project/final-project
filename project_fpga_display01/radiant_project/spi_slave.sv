@@ -10,11 +10,11 @@
 //   - Frames with any length other than 16 bits are silently discarded.
 //
 // Approach: oversample. sck, mosi, cs_n each pass through a 2-flop
-// synchronizer into the 48 MHz clk domain; a third stage on sck and cs_n
-// supports edge detection. 48 MHz / 5 MHz sck = ~10x oversampling.
+// synchronizer into the 24 MHz clk domain; a third stage on sck and cs_n
+// supports edge detection. 24 MHz / 1 MHz cascade sck = 24x oversampling.
 
 module spi_slave (
-    input  logic       clk,          // 48 MHz
+    input  logic       clk,          // 24 MHz
     input  logic       rst_n,
     input  logic       sck,          // async from FPGA_A
     input  logic       mosi,

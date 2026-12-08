@@ -2,13 +2,11 @@
 // FPGA_B top level: SPI link in from FPGA_A, 2 x 4-digit 14-seg duplex
 // displays out, delete pushbutton in, SPI cascade link out to FPGA_B_2.
 //
-// Author: Haspard Murphy   Created: 2026-11-11   Updated: 2026-12-03
-//
 // Data path:
 //   spi_slave -> cmd decode -> char_shift -> seg_rom -> scan_fsm -> pins
 //                                
 //
-// Clock: SB_HFOSC at 48 MHz. Reset: 15-cycle power-on counter.
+// Clock: SB_HFOSC at 24 MHz (CLKHF_DIV = "0b01"). Reset: 15-cycle power-on counter.
 //
 // DEMO_MODE = 1: scroll 0-9, A-Z into char_shift at ~250 ms per step
 
