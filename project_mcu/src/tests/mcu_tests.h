@@ -11,7 +11,4 @@ int  test_fpga_link(void);
 /* Rasterize the built-in 'a' stroke and print the bitmap. */
 void test_raster_print(void);
 
-/* Probe I2C addresses 0x08..0x77 and print the ones that ACK. */
-void test_i2c_scan(void);
-
 #endif

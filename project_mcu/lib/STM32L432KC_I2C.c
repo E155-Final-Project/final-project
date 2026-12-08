@@ -1,5 +1,5 @@
 // STM32L432KC_I2C.c
-// I2C1 master driver. Open-drain, blocking transfers with timeouts.
+// I2C1 master driver. Open-drain, blocking transfers.
 // 400 kHz Fast mode; needs external 2.2-4.7k pull-ups on SCL and SDA.
 //
 // Written for the E155 final project by Haspard Murphy.
@@ -9,7 +9,6 @@
 #include "STM32L432KC.h"
 #include "STM32L432KC_I2C.h"
 #include "STM32L432KC_GPIO.h"
-#include "STM32L432KC_SYSTICK.h"
 #include "pins.h"
 
 // 1 = ~100 kHz with a long data setup, for buses with only the internal
@@ -42,57 +41,63 @@
                                | I2C_TIMINGR_SDADEL_Msk | I2C_TIMINGR_SCLH_Msk   \
                                | I2C_TIMINGR_SCLL_Msk )
 
-// Timeout for one whole transfer. A 150-byte read takes ~14 ms at 100 kHz.
-#define I2C_TIMEOUT_MS      (I2C_SLOW ? 50u : 10u)
+/* Spin until the given I2C1->ISR flag is set. */
+static void waitFor(uint32_t isr_flag) {
+    while (!(I2C1->ISR & isr_flag));
+}
 
-/* Return non-zero when the condition went true before the timeout.
- * Checks NACK/BERR/ARLO along the way and short-circuits. */
-static int waitFor(uint32_t isr_mask, uint32_t deadline, int * err) {
-    for (;;) {
-        uint32_t isr = I2C1->ISR;
-        if (isr & I2C_ISR_NACKF) { *err = I2C_ERR_NACK; return 0; }
-        if (isr & (I2C_ISR_BERR | I2C_ISR_ARLO)) { *err = I2C_ERR_BUS; return 0; }
-        if (isr & isr_mask) return 1;
-        if ((int32_t)(millis() - deadline) >= 0) { *err = I2C_ERR_TIMEOUT; return 0; }
+/* Write CR2 in one go: SADD, NBYTES, extra bits (direction, AUTOEND), START. */
+static void startTransfer(uint8_t addr7, uint16_t n, uint32_t extra_cr2) {
+    uint32_t cr2 = ((uint32_t)addr7 << 1) & I2C_CR2_SADD_Msk;
+    cr2 |= ((uint32_t)n << I2C_CR2_NBYTES_Pos) & I2C_CR2_NBYTES_Msk;
+    cr2 |= extra_cr2 | I2C_CR2_START;
+    I2C1->CR2 = cr2;
+}
+
+/* Feed n bytes to TXDR, one per TXIS. */
+static void sendBytes(const uint8_t * data, uint16_t n) {
+    for (uint16_t i = 0; i < n; i++) {
+        waitFor(I2C_ISR_TXIS);
+        I2C1->TXDR = data[i];
     }
 }
 
-/* Flush any stuck condition and return bus flags to a clean state. */
-static void busCleanup(void) {
-    I2C1->ICR = I2C_ICR_NACKCF | I2C_ICR_BERRCF | I2C_ICR_ARLOCF |
-                I2C_ICR_STOPCF | I2C_ICR_ADDRCF;
-    // STOP will re-release SCL/SDA. If a transfer is still half-live, issue one.
-    if (I2C1->ISR & I2C_ISR_BUSY) {
-        I2C1->CR2 |= I2C_CR2_STOP;
-        uint32_t deadline = millis() + I2C_TIMEOUT_MS;
-        while ((I2C1->ISR & I2C_ISR_BUSY) &&
-               ((int32_t)(millis() - deadline) < 0));
-        I2C1->ICR = I2C_ICR_STOPCF;
+/* Take n bytes from RXDR, one per RXNE. */
+static void receiveBytes(uint8_t * data, uint16_t n) {
+    for (uint16_t i = 0; i < n; i++) {
+        waitFor(I2C_ISR_RXNE);
+        data[i] = (uint8_t)I2C1->RXDR;
     }
 }
 
-void i2cInit(int I2C_SCL_PIN, int I2C_SDA_PIN) {
+/* Wait for the AUTOEND STOP and clear its flag for the next transfer. */
+static void waitStop(void) {
+    waitFor(I2C_ISR_STOPF);
+    I2C1->ICR = I2C_ICR_STOPCF;
+}
+
+void i2cInit(int scl_pin, int sda_pin) {
     // GPIO port clock(s) for the chosen pins + I2C1 clock.
-    gpioEnable(gpioPinToPort(I2C_SCL_PIN));
-    gpioEnable(gpioPinToPort(I2C_SDA_PIN));
+    gpioEnable(gpioPinToPort(scl_pin));
+    gpioEnable(gpioPinToPort(sda_pin));
     RCC->APB1ENR1 |= RCC_APB1ENR1_I2C1EN;
-    RCC->CCIPR &= ~RCC_CCIPR_I2C1SEL; // I2C1SEL = 00 (PCLK1)
+    RCC->CCIPR &= ~RCC_CCIPR_I2C1SEL;   // I2C1SEL = 00 (PCLK1)
 
-    // Pulse I2C1 reset 
+    // Pulse I2C1 reset
     RCC->APB1RSTR1 |=  RCC_APB1RSTR1_I2C1RST;
     RCC->APB1RSTR1 &= ~RCC_APB1RSTR1_I2C1RST;
 
-    // SCL / SDA: open-drain, internal pull-up, AF4. 
-    pinOutputType(I2C_SCL_PIN, GPIO_OPEN_DRAIN);
-    pinOutputType(I2C_SDA_PIN, GPIO_OPEN_DRAIN);
-    pinResistor  (I2C_SCL_PIN, GPIO_PULL_UP);
-    pinResistor  (I2C_SDA_PIN, GPIO_PULL_UP);
-    pinAF        (I2C_SCL_PIN, I2C_AF);
-    pinAF        (I2C_SDA_PIN, I2C_AF);
-    pinMode      (I2C_SCL_PIN, GPIO_ALT);
-    pinMode      (I2C_SDA_PIN, GPIO_ALT);
+    // SCL / SDA: open-drain, internal pull-up, AF4.
+    pinOutputType(scl_pin, GPIO_OPEN_DRAIN);
+    pinOutputType(sda_pin, GPIO_OPEN_DRAIN);
+    pinResistor  (scl_pin, GPIO_PULL_UP);
+    pinResistor  (sda_pin, GPIO_PULL_UP);
+    pinAF        (scl_pin, I2C_AF);
+    pinAF        (sda_pin, I2C_AF);
+    pinMode      (scl_pin, GPIO_ALT);
+    pinMode      (sda_pin, GPIO_ALT);
 
-    // initialization flow (RM0394 Figure 400)
+    // Initialization flow (RM0394 Figure 400)
     // Clear PE bit in I2C_CR1
     I2C1->CR1 &= ~(I2C_CR1_PE_Msk);
 
@@ -104,108 +109,34 @@ void i2cInit(int I2C_SCL_PIN, int I2C_SDA_PIN) {
     I2C1->TIMINGR = (I2C1->TIMINGR & ~I2C_TIMINGR_FIELDS_Msk) | I2C1_TIMINGR_VAL;
 
     // Configure NOSTRETCH in I2C_CR1
-    I2C1->CR1 &= ~I2C_CR1_NOSTRETCH_Msk; // Nostretch must be cleared in master mode
+    I2C1->CR1 &= ~I2C_CR1_NOSTRETCH_Msk;    // NOSTRETCH must be cleared in master mode
 
     // Set PE bit in I2C_CR1
     I2C1->CR1 |= I2C_CR1_PE_Msk;
-    }
-
-
-// 1 = print every failed transfer over UART: function, source line of the
-// wait that failed, address, error code and I2C1->ISR at the moment it failed.
-#define I2C_DEBUG 1
-
-static int i2c_debug_on = 1;    // runtime switch, e.g. off during an address scan
-
-void i2cSetDebug(int on) {
-    i2c_debug_on = on;
 }
 
-/* Common error exit: report (if enabled), clear bus flags, pass err through. */
-static int i2cFail(const char * fn, int line, uint8_t addr7, int err) {
-#if I2C_DEBUG
-    uint32_t isr = I2C1->ISR;
-    if (i2c_debug_on) {
-    uart_puts("[i2c] ");    uart_puts(fn);
-    uart_puts(" line ");    uart_print_u32((uint32_t)line);
-    uart_puts(" addr 0x");  uart_print_hex8(addr7);
-    uart_puts(" err ");     uart_print_u32((uint32_t)err);
-    uart_puts(" ISR 0x");
-    for (int s = 24; s >= 0; s -= 8) uart_print_hex8((uint8_t)(isr >> s));
-    uart_puts("\r\n");
-    }
-#else
-    (void)fn; (void)line; (void)addr7;
-#endif
-    busCleanup();
-    return err;
-}
-#define I2C_FAIL(err) return i2cFail(__func__, __LINE__, addr7, (err))
-
-static int startTransfer(uint8_t addr7, uint16_t n, uint32_t extra_cr2) {
-    // Write CR2 in one go: SADD, dir, NBYTES, optional AUTOEND/RELOAD, START.
-    uint32_t cr2 = ((uint32_t)addr7 << 1) & I2C_CR2_SADD_Msk;
-    cr2 |= ((uint32_t)n << I2C_CR2_NBYTES_Pos) & I2C_CR2_NBYTES_Msk;
-    cr2 |= extra_cr2 | I2C_CR2_START;
-    I2C1->CR2 = cr2;
-    return I2C_OK;
+void i2cWrite(uint8_t addr7, const uint8_t * data, uint16_t n) {
+    startTransfer(addr7, n, I2C_CR2_AUTOEND);
+    sendBytes(data, n);
+    waitStop();
 }
 
-int i2cWrite(uint8_t addr7, const uint8_t * data, uint16_t n) {
-    int err = I2C_OK;
-    uint32_t deadline = millis() + I2C_TIMEOUT_MS;
-    busCleanup();
-
-    startTransfer(addr7, n, (n > 0) ? I2C_CR2_AUTOEND : I2C_CR2_AUTOEND);
-
-    for (uint16_t i = 0; i < n; i++) {
-        if (!waitFor(I2C_ISR_TXIS, deadline, &err)) I2C_FAIL(err);
-        I2C1->TXDR = data[i];
-    }
-    if (!waitFor(I2C_ISR_STOPF, deadline, &err)) I2C_FAIL(err);
-    I2C1->ICR = I2C_ICR_STOPCF;
-    return I2C_OK;
-}
-
-int i2cRead(uint8_t addr7, uint8_t * data, uint16_t n) {
-    int err = I2C_OK;
-    uint32_t deadline = millis() + I2C_TIMEOUT_MS;
-    busCleanup();
-
+void i2cRead(uint8_t addr7, uint8_t * data, uint16_t n) {
     startTransfer(addr7, n, I2C_CR2_RD_WRN | I2C_CR2_AUTOEND);
-
-    for (uint16_t i = 0; i < n; i++) {
-        if (!waitFor(I2C_ISR_RXNE, deadline, &err)) I2C_FAIL(err);
-        data[i] = (uint8_t)I2C1->RXDR;
-    }
-    if (!waitFor(I2C_ISR_STOPF, deadline, &err)) I2C_FAIL(err);
-    I2C1->ICR = I2C_ICR_STOPCF;
-    return I2C_OK;
+    receiveBytes(data, n);
+    waitStop();
 }
 
-int i2cWriteRead(uint8_t addr7,
-                 const uint8_t * wdata, uint16_t wn,
-                 uint8_t * rdata, uint16_t rn) {
-    int err = I2C_OK;
-    uint32_t deadline = millis() + I2C_TIMEOUT_MS;
-    busCleanup();
-
-    // Phase 1: write wn bytes WITHOUT auto-end -- we will issue a repeated START.
+void i2cWriteRead(uint8_t addr7,
+                  const uint8_t * wdata, uint16_t wn,
+                  uint8_t * rdata, uint16_t rn) {
+    // Phase 1: write without AUTOEND, so the bus stays ours for a repeated START.
     startTransfer(addr7, wn, 0);
-    for (uint16_t i = 0; i < wn; i++) {
-        if (!waitFor(I2C_ISR_TXIS, deadline, &err)) I2C_FAIL(err);
-        I2C1->TXDR = wdata[i];
-    }
-    // Wait for the transfer-complete flag before switching direction.
-    if (!waitFor(I2C_ISR_TC, deadline, &err)) I2C_FAIL(err);
+    sendBytes(wdata, wn);
+    waitFor(I2C_ISR_TC);
 
-    // Phase 2: repeated START for the read.
+    // Phase 2: repeated START for the read, STOP at the end.
     startTransfer(addr7, rn, I2C_CR2_RD_WRN | I2C_CR2_AUTOEND);
-    for (uint16_t i = 0; i < rn; i++) {
-        if (!waitFor(I2C_ISR_RXNE, deadline, &err)) I2C_FAIL(err);
-        rdata[i] = (uint8_t)I2C1->RXDR;
-    }
-    if (!waitFor(I2C_ISR_STOPF, deadline, &err)) I2C_FAIL(err);
-    I2C1->ICR = I2C_ICR_STOPCF;
-    return I2C_OK;
+    receiveBytes(rdata, rn);
+    waitStop();
 }

@@ -36,7 +36,7 @@ typedef struct {
 
 void serial_display_begin(char_out_function out);   /* clear screen, hide cursor */
 void serial_display_end(void);                      /* cursor below the view, shown */
-void serial_display_frame(const serial_frame_t *f);
+void serial_display_frame(const serial_frame_t *f); /* image and graph only if f->draw_bm */
 
 /* Print a 28x28 bitmap, one row per line. */
 void bitmap_print(const uint64_t bm[BITMAP_WORDS], char_out_function out);

@@ -25,7 +25,8 @@ typedef struct {
     uint16_t ink;
 } rast_stats_t;
 
-// Returns 0, or -1 if there was nothing to draw. st may be NULL.
+// Same recipe as the EMNIST images: scale to fit, soft round brush, center.
+// Returns 0, or -1 (and a blank out) if there was nothing to draw. st may be NULL.
 int rasterize(const stroke_pt_t *pts, uint16_t n, uint64_t out[BITMAP_WORDS], rast_stats_t *st);
 
 #endif
