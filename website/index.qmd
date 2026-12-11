@@ -4,10 +4,14 @@ subtitle: "Pierce Clark and Haspard Murphy"
 toc: false
 ---
 
-A one-line summary of the project goes here.
+A handwriting-to-display system: draw a letter or digit on a capacitive trackpad and a binarized neural network on an iCE40 UP5K classifies it into one of 47 EMNIST Balanced classes, which a second FPGA then shows on a 4-character 14-segment display with history shift.
 
-![System block diagram.](images/system_block.png){#fig-system-block}
+![System block diagram.](images/system_detailed_block.png){#fig-system-block}
 
 ## On This Site
 
-The [Proposal](proposal.qmd) describes what we plan to build, and [Team](team.qmd) introduces the people building it. Source code for the FPGA and MCU is on [GitHub](https://github.com/E155-Final-Project/final-project).
+- [Final Report](final-report.qmd) — the full writeup against the E155 rubric.
+- [Proposal](proposal.qmd) — what we planned to build.
+- [Midpoint](midpoint.qmd) — where we were halfway through.
+- [Team](team.qmd) — the people building it.
+- [Source on GitHub](https://github.com/E155-Final-Project/final-project) — MCU firmware, FPGA HDL, BNN training, hardware schematics.

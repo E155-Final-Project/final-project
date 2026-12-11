@@ -9,7 +9,10 @@ toc: false
 ::: {.team-card}
 ### Pierce Clark
 
-Bio goes here.
+Junior at Harvey Mudd College studying Engineering. Pierce owned the BNN training pipeline
+(Keras + binarization + golden-vector export), the FPGA_A inference core and memory
+subsystem in SystemVerilog, and the FPGA_B display driver. Interests: digital design, edge
+machine learning, and reproducible hardware toolchains.
 
 ::: {.team-links}
 [[]{.bi .bi-github} GitHub](https://github.com/pclarkhmc)
@@ -22,7 +25,11 @@ Bio goes here.
 ::: {.team-card}
 ### Haspard Murphy
 
-Bio goes here.
+Junior at Harvey Mudd College studying Engineering with a Computer Science concentration.
+Haspard owned the STM32L432KC firmware stack — the IQS5xx I²C driver for the TPS65 trackpad,
+the stroke-capture state machine, the rasterizer, the SPI link to FPGA_A, and the USART live
+debug view — plus the on-hardware bring-up and integration testing. Interests: embedded
+systems, real-time signal processing, and clean serial protocols.
 
 ::: {.team-links}
 [[]{.bi .bi-github} GitHub](https://github.com/hlmurphy)

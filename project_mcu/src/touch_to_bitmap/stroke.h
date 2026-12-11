@@ -27,10 +27,12 @@ typedef struct {
     uint8_t overflow;
 } stroke_stats_t;
 
-void stroke_reset(void);
+void stroke_reset(void);                                                 // empty, back to IDLE
 stroke_state_t stroke_feed(const touch_sample_t *s, uint32_t now_ms);   // one sample per frame
-stroke_state_t stroke_state(void);
+stroke_state_t stroke_state(void);                                      // READY sticks until stroke_reset()
 
+// Points for rasterize(), with a break between strokes. They belong to this
+// module and can change on the next stroke_feed().
 void stroke_get(const stroke_pt_t **pts, uint16_t *n);
 void stroke_get_stats(stroke_stats_t *st);
 
