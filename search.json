@@ -224,53 +224,67 @@
     "text": "Sources\n\nHubara et al., Binarized Neural Networks, NeurIPS 2016\nUmuroglu et al., FINN: A Framework for Fast, Scalable Binarized Neural Network Inference, FPGA 2017\nRastegari et al., XNOR-Net, ECCV 2016\nCohen et al., EMNIST: an extension of MNIST to handwritten letters, 2017\njarnoh/mnist64, the binary CNN in the comparison above\nLattice FPGA-TN-02022, iCE40 SPRAM Usage Guide\nLattice FPGA-TN-02002, Memory Usage Guide for iCE40 Devices"
   },
   {
+    "objectID": "final-report.html",
+    "href": "final-report.html",
+    "title": "Final Report: Touchscreen to Character BNN",
+    "section": "",
+    "text": "This project implements a binarized neural network (BNN) on an FPGA to accelerate character recognition on a trackpad. When a user draws on the trackpad, the MCU reads the touches and communicates with the BNN to predict, in real time, which character they are drawing. The user can see the character the BNN thinks is most likely, along with the trackpad’s capacitance map and the top 10 guesses.\nTwo more FPGAs multiplex four 14-segment display modules at a 100 Hz refresh rate. They also manage the delete and space buttons."
+  },
+  {
+    "objectID": "final-report.html#abstract",
+    "href": "final-report.html#abstract",
+    "title": "Final Report: Touchscreen to Character BNN",
+    "section": "",
+    "text": "This project implements a binarized neural network (BNN) on an FPGA to accelerate character recognition on a trackpad. When a user draws on the trackpad, the MCU reads the touches and communicates with the BNN to predict, in real time, which character they are drawing. The user can see the character the BNN thinks is most likely, along with the trackpad’s capacitance map and the top 10 guesses.\nTwo more FPGAs multiplex four 14-segment display modules at a 100 Hz refresh rate. They also manage the delete and space buttons."
+  },
+  {
     "objectID": "final-report.html#system-overview",
     "href": "final-report.html#system-overview",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "System Overview",
-    "text": "System Overview"
-  },
-  {
-    "objectID": "final-report.html#schematics",
-    "href": "final-report.html#schematics",
-    "title": "Final Report: Touchscreen to Character BNN",
-    "section": "Schematics",
-    "text": "Schematics"
+    "text": "System Overview\nThe MCU turns finger strokes from the trackpad into an image, FPGA_A classifies it, and the two display FPGAs show the character.\n\n\n\n\n\n\nFigure 1: System block diagram.\n\n\n\nA neuron in the BNN activates when enough of its inputs match its weights. Both are only ever -1 or 1, so multiplying them simplifies to an XNOR gate. Each neuron counts its matches and activates if the count reaches its threshold. At startup, the MCU loads 0.12 MB of weights from its flash into the FPGA’s SPRAM.\nOur BNN does 64 XNORs at once, so one inference takes about 16,800 clock cycles, or 1.4 ms at 12 MHz. We estimate that the same network in software on the MCU would take about 786,000 cycles, or 9.8 ms at 80 MHz, so the FPGA is about 7 times faster."
   },
   {
     "objectID": "final-report.html#mcu-design",
     "href": "final-report.html#mcu-design",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "MCU Design",
-    "text": "MCU Design"
+    "text": "MCU Design\nThe main job of the MCU is to continuously read the trackpad. The trackpad only produces new data at 60 Hz, so the MCU spends the time in between running inference and updating the serial display. When it receives new touch data, it turns the stroke into a 28×28 image and sends it over SPI to the BNN FPGA to get a prediction.\nThe MCU uses its hardware I²C, SPI and USART peripherals to talk to the trackpad, the BNN FPGA and the serial display. On boot, it sends about 122 KB of BNN weights to the FPGA over SPI, which takes 341 ms. It then runs 16 test images to check that the BNN is working.\n\n\n\n\n\n\nFigure 2: State diagram of the MCU main loop.\n\n\n\n\nStroke capture\n[fill in: stroke capture algorithm]\n\n\nRasterizer\n[fill in: rasterizer algorithm]\n\n\nSending the character to the display\nWhile the user draws, the predictions only appear on the serial display. When the character is finished, the MCU raises the final_char signal and sends the image one last time. This tells the BNN FPGA to pass its prediction on to the displays."
   },
   {
     "objectID": "final-report.html#fpga-design",
     "href": "final-report.html#fpga-design",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "FPGA Design",
-    "text": "FPGA Design"
+    "text": "FPGA Design\n\nBNN (FPGA_A)\nThe BNN has 3 layers of 512 neurons, followed by an output layer of 47 neurons, one for each class. Each neuron XNORs its inputs with its weights, counts the ones, and activates if the count reaches a threshold. This keeps the logic very light.\n\n\n\n\n\n\nFigure 3: Structure of the BNN, classifying a test image of an “a”. Each layer shows a sample of its neurons, and filled dots fired.\n\n\n\nThe weights are stored in the FPGA’s 4 SPRAM blocks and take up 93% of the storage. Neurons are computed one at a time, top to bottom and left to right. Each neuron’s result is stored in a ping-pong buffer, then used as an input to the next layer. During the last layer, the BNN finds the class with the highest count, which is our predicted character. It also shifts the count of each class out over SPI so we can display the top 10 classes.\n\n\n\n\n\n\nFigure 4: Block diagram of FPGA_A (BNN_top).\n\n\n\nOne inference takes 16,807 clock cycles, or 1.4 ms at 12 MHz. The whole FPGA_A design uses about a third of the FPGA’s logic and no DSP blocks.\n\n\n\nResource\nUsed\nAvailable\nPercent\n\n\n\n\nLUTs\n1,700\n5,280\n32%\n\n\nRegisters\n1,200\n5,280\n23%\n\n\nEBR blocks\n10\n30\n33%\n\n\nSPRAM blocks\n4\n4\n100%\n\n\nDSP blocks\n0\n8\n0%\n\n\n\n\n\nTesting\nWe wrote a Python reference model, which let us check the BNN’s intermediate and final results. Testbenches ran the BNN and compared its results to the model layer by layer. Additional testbenches confirmed that the memory provided the correct weights, and a top-level testbench tested a full SPI transaction.\n\n\nDisplays (FPGA_B and FPGA_B_2)\n[fill in: FPGA_B design]"
+  },
+  {
+    "objectID": "final-report.html#schematics",
+    "href": "final-report.html#schematics",
+    "title": "Final Report: Touchscreen to Character BNN",
+    "section": "Schematics",
+    "text": "Schematics\nThe schematics cover the MCU and all three FPGAs, and signals with the same name connect across sheets (KiCad source).\n\nMCU and trackpad\nThe MCU reads the trackpad over I²C and sends images to FPGA_A over SPI.\n\n\n\n\n\n\nFigure 5: MCU and TPS65 trackpad. The Nucleo’s on-board regulator and ST-Link are not drawn.\n\n\n\n\n\nFPGA_A (BNN)\nFPGA_A gets weights and images from the MCU and sends finished characters to FPGA_B.\n\n\n\n\n\n\nFigure 6: FPGA_A, with the MCU link on the left and the FPGA_B link on the right.\n\n\n\n\n\nFPGA_B and FPGA_B_2 (displays)\nEach display FPGA drives two 4-digit modules, and the boxed circuits repeat for every segment and common line.\n\n\n\n\n\n\nFigure 7: FPGA_B and the first two display modules.\n\n\n\n\n\n\n\n\n\nFigure 8: FPGA_B_2 and the last two display modules."
   },
   {
     "objectID": "final-report.html#new-hardware",
     "href": "final-report.html#new-hardware",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "New Hardware",
-    "text": "New Hardware"
+    "text": "New Hardware\nWe swapped the proposal’s Trill Square for an Azoteq TPS65 trackpad and went from one FPGA to three.\n\n\n\n\n\n\n\n\nCategory\nItem\nRole in this project\n\n\n\n\nNew MCU peripheral\nI2C1\nCommunicates with the trackpad\n\n\nNew FPGA IP\nSPRAM\nStores the BNN weights\n\n\nNew external hardware\nAzoteq TPS65-201A-S trackpad\nDetects the user’s finger strokes\n\n\nNew external hardware\nCOM-21214 14-segment displays\nShow the recognized characters\n\n\n\n\nTrackpad and I2C1\nThe trackpad raises RDY when a frame is ready, and the MCU then reads the finger’s position over I²C.\n\n\n\n\n\n\n\n\nFront (touch side)\n\n\n\n\n\n\n\nBack\n\n\n\n\n\n\nFigure 9: Azoteq TPS65 trackpad. Images from the Azoteq trackpad datasheet.\n\n\n\n\n\nSPRAM\nThe weights fill 93% of the SPRAM, and the MCU reloads them at every boot because the FPGA bitstream can’t initialize SPRAM.\n\n\n\n\n\n\nFigure 10: One of the four SP256K SPRAM blocks and its ports. Image from the Lattice SPRAM usage guide.\n\n\n\n\n\n14-segment displays and the display FPGAs\nDriving all four display modules from one FPGA would take 39 pins, so we split them across two.\n\n\n\n\n\n\nFigure 11: COM-21214 14-segment display. Image from SparkFun.\n\n\n\n\n\n\n\n\n\n\nFPGA\nRole\n\n\n\n\nFPGA_A\nRuns the BNN and sends finished characters to FPGA_B\n\n\nFPGA_B\nDrives digits 1 to 8, reads the delete and space buttons, and passes characters to FPGA_B_2\n\n\nFPGA_B_2\nDrives digits 9 to 16"
   },
   {
     "objectID": "final-report.html#results",
     "href": "final-report.html#results",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Results",
-    "text": "Results"
+    "text": "Results\nThe full system works, and it met every spec below except the trackpad scan rate. The project took about 200 hours between the two of us.\nWe were able to draw all 26 letters and 10 digits. The trackpad accepts both uppercase and lowercase letters, but the displays show only uppercase. Letters appear with virtually no delay once the finger lifts for a moment to start the next one. We wrote out the phrases “Hello World” and “I love Microprocessors” completely with our fingers.\n\n\n\n\n\n\n\nProposal spec\nResult\n\n\n\n\nScan the trackpad at 100 Hz\nNot met: 60 Hz, the fastest rate we could get from the trackpad\n\n\nClassify 26 letters and 10 numbers\nMet: all letters and digits were classified successfully\n\n\n80% accuracy over 50 trials\nMet: 100% over 50 trials, since the user can keep adjusting their strokes until the prediction is right (the model alone gets 84.5% on 18,800 test images)\n\n\nResult within 100 ms of the completed input\nMet: inference takes 1.4 ms, after the 333 ms pause that ends a character\n\n\nDisplay at 90 Hz\nMet: 100 Hz\n\n\nCharacters shift across the displays\nMet: characters shift across all 16 digits, and the buttons delete and add spaces\n\n\n\nSome letters are fairly similar, and some characters look exactly the same on the 14-segment displays, such as 5 and S. We struggled to get the I²C driver working with the trackpad. One large bug that took hours to find was that the wires were switched. SPI was much more reliable, and it was easy enough that we built our own SPI state machine so the BNN FPGA could talk to the display FPGAs.\nIn future projects, we would likely use a breakout board for the 14-segment displays, or an LCD screen with more capacity for letters. This would allow us to house all the logic on one FPGA and one MCU. We could also pipeline the BNN to get faster inference. Support for punctuation and symbols would also be useful, but it would require finding new training data.\nThe serial monitor shows the touch grid, the 28×28 image sent to FPGA_A, and the model’s top 10 guesses.\n\n\n\n\n\n\nFigure 12: Simulated serial monitor screen for a computer-generated B, drawn with the MCU’s stroke algorithm and scored with the reference model. Values measured on the board are left as --."
   },
   {
     "objectID": "final-report.html#bill-of-materials",
     "href": "final-report.html#bill-of-materials",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Bill of Materials",
-    "text": "Bill of Materials"
+    "text": "Bill of Materials\n\n\n\nTable 1: Parts used in the final build.\n\n\n\n\n\nPart\nPart number\nQty\nCost\nSource\n\n\n\n\nMCU dev board\nNUCLEO-L432KC\n1\nStockroom\nStockroom\n\n\nFPGA board\nUPduino (iCE40UP5K-SG48)\n3\nStockroom\nStockroom\n\n\nCapacitive trackpad\nAzoteq TPS65-201A-S\n2 (1 spare)\n$23.10\nMouser\n\n\n4-digit 14-segment display\nSparkFun COM-21214\n4\n$23.13 ($14.64 + $8.49 shipping)\nDigiKey\n\n\nNPN transistor\n2N3904\n46\nStockroom\nStockroom\n\n\nPNP transistor\n2N3906\n32\nStockroom\nStockroom\n\n\nTransistor resistors (base, pull-up, current limit)\nAssorted\n92\nStockroom\nStockroom\n\n\n10 kΩ resistor (pull-ups and pull-downs)\n–\n7\nStockroom\nStockroom\n\n\n4.7 kΩ resistor (I²C pull-ups)\n–\n2\nStockroom\nStockroom\n\n\nPushbutton (delete, space, two resets)\n–\n4\nStockroom\nStockroom\n\n\nDecoupling capacitors, breadboards, jumper wires\n–\nN/A\nStockroom\nStockroom\n\n\nTotal\n\n\n$46.23"
   },
   {
     "objectID": "final-report.html#photos",
@@ -291,14 +305,14 @@
     "href": "final-report.html#references",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "References",
-    "text": "References"
+    "text": "References\n\nNUCLEO-L432KC development board, STMicroelectronics\nUPduino v3.1 FPGA board, tinyVision.ai"
   },
   {
     "objectID": "final-report.html#acknowledgements",
     "href": "final-report.html#acknowledgements",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Acknowledgements",
-    "text": "Acknowledgements"
+    "text": "Acknowledgements\nThank you to Prof. Brake, Prof. Spencer, and the E155 tutors for all their help this semester."
   },
   {
     "objectID": "final-report.html#team",

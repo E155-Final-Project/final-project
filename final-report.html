@@ -47,6 +47,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="site_libs/bootstrap/bootstrap-cb61c712ca1a7fe70a83faed8e4da2d7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -145,10 +148,30 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
   <li><a href="#system-overview" id="toc-system-overview" class="nav-link" data-scroll-target="#system-overview">System Overview</a></li>
-  <li><a href="#schematics" id="toc-schematics" class="nav-link" data-scroll-target="#schematics">Schematics</a></li>
-  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link" data-scroll-target="#mcu-design">MCU Design</a></li>
-  <li><a href="#fpga-design" id="toc-fpga-design" class="nav-link" data-scroll-target="#fpga-design">FPGA Design</a></li>
-  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a></li>
+  <li><a href="#mcu-design" id="toc-mcu-design" class="nav-link" data-scroll-target="#mcu-design">MCU Design</a>
+  <ul class="collapse">
+  <li><a href="#stroke-capture" id="toc-stroke-capture" class="nav-link" data-scroll-target="#stroke-capture">Stroke capture</a></li>
+  <li><a href="#rasterizer" id="toc-rasterizer" class="nav-link" data-scroll-target="#rasterizer">Rasterizer</a></li>
+  <li><a href="#sending-the-character-to-the-display" id="toc-sending-the-character-to-the-display" class="nav-link" data-scroll-target="#sending-the-character-to-the-display">Sending the character to the display</a></li>
+  </ul></li>
+  <li><a href="#fpga-design" id="toc-fpga-design" class="nav-link" data-scroll-target="#fpga-design">FPGA Design</a>
+  <ul class="collapse">
+  <li><a href="#bnn-fpga_a" id="toc-bnn-fpga_a" class="nav-link" data-scroll-target="#bnn-fpga_a">BNN (FPGA_A)</a></li>
+  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing">Testing</a></li>
+  <li><a href="#displays-fpga_b-and-fpga_b_2" id="toc-displays-fpga_b-and-fpga_b_2" class="nav-link" data-scroll-target="#displays-fpga_b-and-fpga_b_2">Displays (FPGA_B and FPGA_B_2)</a></li>
+  </ul></li>
+  <li><a href="#schematics" id="toc-schematics" class="nav-link" data-scroll-target="#schematics">Schematics</a>
+  <ul class="collapse">
+  <li><a href="#mcu-and-trackpad" id="toc-mcu-and-trackpad" class="nav-link" data-scroll-target="#mcu-and-trackpad">MCU and trackpad</a></li>
+  <li><a href="#fpga_a-bnn" id="toc-fpga_a-bnn" class="nav-link" data-scroll-target="#fpga_a-bnn">FPGA_A (BNN)</a></li>
+  <li><a href="#fpga_b-and-fpga_b_2-displays" id="toc-fpga_b-and-fpga_b_2-displays" class="nav-link" data-scroll-target="#fpga_b-and-fpga_b_2-displays">FPGA_B and FPGA_B_2 (displays)</a></li>
+  </ul></li>
+  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a>
+  <ul class="collapse">
+  <li><a href="#trackpad-and-i2c1" id="toc-trackpad-and-i2c1" class="nav-link" data-scroll-target="#trackpad-and-i2c1">Trackpad and I2C1</a></li>
+  <li><a href="#spram" id="toc-spram" class="nav-link" data-scroll-target="#spram">SPRAM</a></li>
+  <li><a href="#segment-displays-and-the-display-fpgas" id="toc-segment-displays-and-the-display-fpgas" class="nav-link" data-scroll-target="#segment-displays-and-the-display-fpgas">14-segment displays and the display FPGAs</a></li>
+  </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#bill-of-materials" id="toc-bill-of-materials" class="nav-link" data-scroll-target="#bill-of-materials">Bill of Materials</a></li>
   <li><a href="#photos" id="toc-photos" class="nav-link" data-scroll-target="#photos">Photos</a></li>
@@ -184,27 +207,476 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="abstract" class="level2">
 <h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
+<p>This project implements a binarized neural network (BNN) on an FPGA to accelerate character recognition on a trackpad. When a user draws on the trackpad, the MCU reads the touches and communicates with the BNN to predict, in real time, which character they are drawing. The user can see the character the BNN thinks is most likely, along with the trackpad’s capacitance map and the top 10 guesses.</p>
+<p>Two more FPGAs multiplex four 14-segment display modules at a 100 Hz refresh rate. They also manage the delete and space buttons.</p>
 </section>
 <section id="system-overview" class="level2">
 <h2 class="anchored" data-anchor-id="system-overview">System Overview</h2>
-</section>
-<section id="schematics" class="level2">
-<h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
+<p>The MCU turns finger strokes from the trackpad into an image, FPGA_A classifies it, and the two display FPGAs show the character.</p>
+<div id="fig-system-block" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/block_diagrams/system_block_simple.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: System block diagram."><img src="images/block_diagrams/system_block_simple.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-system-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: System block diagram.
+</figcaption>
+</figure>
+</div>
+<p>A neuron in the BNN activates when enough of its inputs match its weights. Both are only ever -1 or 1, so multiplying them simplifies to an XNOR gate. Each neuron counts its matches and activates if the count reaches its threshold. At startup, the MCU loads 0.12 MB of weights from its flash into the FPGA’s SPRAM.</p>
+<p>Our BNN does 64 XNORs at once, so one inference takes about 16,800 clock cycles, or 1.4 ms at 12 MHz. We estimate that the same network in software on the MCU would take about 786,000 cycles, or 9.8 ms at 80 MHz, so the FPGA is about 7 times faster.</p>
 </section>
 <section id="mcu-design" class="level2">
 <h2 class="anchored" data-anchor-id="mcu-design">MCU Design</h2>
+<p>The main job of the MCU is to continuously read the trackpad. The trackpad only produces new data at 60 Hz, so the MCU spends the time in between running inference and updating the serial display. When it receives new touch data, it turns the stroke into a 28×28 image and sends it over SPI to the BNN FPGA to get a prediction.</p>
+<p>The MCU uses its hardware I²C, SPI and USART peripherals to talk to the trackpad, the BNN FPGA and the serial display. On boot, it sends about 122 KB of BNN weights to the FPGA over SPI, which takes 341 ms. It then runs 16 test images to check that the BNN is working.</p>
+<div id="fig-main-loop" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-main-loop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/block_diagrams/main_loop_state.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: State diagram of the MCU main loop."><img src="images/block_diagrams/main_loop_state.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-main-loop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: State diagram of the MCU main loop.
+</figcaption>
+</figure>
+</div>
+<section id="stroke-capture" class="level3">
+<h3 class="anchored" data-anchor-id="stroke-capture">Stroke capture</h3>
+<p><strong>[fill in: stroke capture algorithm]</strong></p>
+</section>
+<section id="rasterizer" class="level3">
+<h3 class="anchored" data-anchor-id="rasterizer">Rasterizer</h3>
+<p><strong>[fill in: rasterizer algorithm]</strong></p>
+</section>
+<section id="sending-the-character-to-the-display" class="level3">
+<h3 class="anchored" data-anchor-id="sending-the-character-to-the-display">Sending the character to the display</h3>
+<p>While the user draws, the predictions only appear on the serial display. When the character is finished, the MCU raises the <code>final_char</code> signal and sends the image one last time. This tells the BNN FPGA to pass its prediction on to the displays.</p>
+</section>
 </section>
 <section id="fpga-design" class="level2">
 <h2 class="anchored" data-anchor-id="fpga-design">FPGA Design</h2>
+<section id="bnn-fpga_a" class="level3">
+<h3 class="anchored" data-anchor-id="bnn-fpga_a">BNN (FPGA_A)</h3>
+<p>The BNN has 3 layers of 512 neurons, followed by an output layer of 47 neurons, one for each class. Each neuron XNORs its inputs with its weights, counts the ones, and activates if the count reaches a threshold. This keeps the logic very light.</p>
+<div id="fig-bnn-structure" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bnn-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/block_diagrams/bnn_structure.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Structure of the BNN, classifying a test image of an “a”. Each layer shows a sample of its neurons, and filled dots fired."><img src="images/block_diagrams/bnn_structure.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bnn-structure-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Structure of the BNN, classifying a test image of an “a”. Each layer shows a sample of its neurons, and filled dots fired.
+</figcaption>
+</figure>
+</div>
+<p>The weights are stored in the FPGA’s 4 SPRAM blocks and take up 93% of the storage. Neurons are computed one at a time, top to bottom and left to right. Each neuron’s result is stored in a ping-pong buffer, then used as an input to the next layer. During the last layer, the BNN finds the class with the highest count, which is our predicted character. It also shifts the count of each class out over SPI so we can display the top 10 classes.</p>
+<div id="fig-fpga-a-block" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-fpga-a-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/block_diagrams/fpga_a_block.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Block diagram of FPGA_A (BNN_top)."><img src="images/block_diagrams/fpga_a_block.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fpga-a-block-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Block diagram of FPGA_A (<code>BNN_top</code>).
+</figcaption>
+</figure>
+</div>
+<p>One inference takes 16,807 clock cycles, or 1.4 ms at 12 MHz. The whole FPGA_A design uses about a third of the FPGA’s logic and no DSP blocks.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Resource</th>
+<th style="text-align: right;">Used</th>
+<th style="text-align: right;">Available</th>
+<th style="text-align: right;">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LUTs</td>
+<td style="text-align: right;">1,700</td>
+<td style="text-align: right;">5,280</td>
+<td style="text-align: right;">32%</td>
+</tr>
+<tr class="even">
+<td>Registers</td>
+<td style="text-align: right;">1,200</td>
+<td style="text-align: right;">5,280</td>
+<td style="text-align: right;">23%</td>
+</tr>
+<tr class="odd">
+<td>EBR blocks</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">33%</td>
+</tr>
+<tr class="even">
+<td>SPRAM blocks</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">100%</td>
+</tr>
+<tr class="odd">
+<td>DSP blocks</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0%</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="testing" class="level3">
+<h3 class="anchored" data-anchor-id="testing">Testing</h3>
+<p>We wrote a Python reference model, which let us check the BNN’s intermediate and final results. Testbenches ran the BNN and compared its results to the model layer by layer. Additional testbenches confirmed that the memory provided the correct weights, and a top-level testbench tested a full SPI transaction.</p>
+</section>
+<section id="displays-fpga_b-and-fpga_b_2" class="level3">
+<h3 class="anchored" data-anchor-id="displays-fpga_b-and-fpga_b_2">Displays (FPGA_B and FPGA_B_2)</h3>
+<p><strong>[fill in: FPGA_B design]</strong></p>
+</section>
+</section>
+<section id="schematics" class="level2">
+<h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
+<p>The schematics cover the MCU and all three FPGAs, and signals with the same name connect across sheets (<a href="https://github.com/E155-Final-Project/final-project/tree/main/hardware/schematics/e155_final-project_system">KiCad source</a>).</p>
+<section id="mcu-and-trackpad" class="level3">
+<h3 class="anchored" data-anchor-id="mcu-and-trackpad">MCU and trackpad</h3>
+<p>The MCU reads the trackpad over I²C and sends images to FPGA_A over SPI.</p>
+<div id="fig-sch-mcu" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sch-mcu-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/schematics/mcu.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figure&nbsp;5: MCU and TPS65 trackpad. The Nucleo’s on-board regulator and ST-Link are not drawn."><img src="images/schematics/mcu.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sch-mcu-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: MCU and TPS65 trackpad. The Nucleo’s on-board regulator and ST-Link are not drawn.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fpga_a-bnn" class="level3">
+<h3 class="anchored" data-anchor-id="fpga_a-bnn">FPGA_A (BNN)</h3>
+<p>FPGA_A gets weights and images from the MCU and sends finished characters to FPGA_B.</p>
+<div id="fig-sch-fpga-a" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sch-fpga-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/schematics/fpga_a.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="Figure&nbsp;6: FPGA_A, with the MCU link on the left and the FPGA_B link on the right."><img src="images/schematics/fpga_a.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sch-fpga-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: FPGA_A, with the MCU link on the left and the FPGA_B link on the right.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="fpga_b-and-fpga_b_2-displays" class="level3">
+<h3 class="anchored" data-anchor-id="fpga_b-and-fpga_b_2-displays">FPGA_B and FPGA_B_2 (displays)</h3>
+<p>Each display FPGA drives two 4-digit modules, and the boxed circuits repeat for every segment and common line.</p>
+<div id="fig-sch-fpga-b" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sch-fpga-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/schematics/fpga_b.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="Figure&nbsp;7: FPGA_B and the first two display modules."><img src="images/schematics/fpga_b.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sch-fpga-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: FPGA_B and the first two display modules.
+</figcaption>
+</figure>
+</div>
+<div id="fig-sch-fpga-b-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sch-fpga-b-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/schematics/fpga_b_2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="Figure&nbsp;8: FPGA_B_2 and the last two display modules."><img src="images/schematics/fpga_b_2.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sch-fpga-b-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: FPGA_B_2 and the last two display modules.
+</figcaption>
+</figure>
+</div>
+</section>
 </section>
 <section id="new-hardware" class="level2">
 <h2 class="anchored" data-anchor-id="new-hardware">New Hardware</h2>
+<p>We swapped the proposal’s Trill Square for an Azoteq TPS65 trackpad and went from one FPGA to three.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Item</th>
+<th>Role in this project</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>New MCU peripheral</td>
+<td>I2C1</td>
+<td>Communicates with the trackpad</td>
+</tr>
+<tr class="even">
+<td>New FPGA IP</td>
+<td>SPRAM</td>
+<td>Stores the BNN weights</td>
+</tr>
+<tr class="odd">
+<td>New external hardware</td>
+<td>Azoteq TPS65-201A-S trackpad</td>
+<td>Detects the user’s finger strokes</td>
+</tr>
+<tr class="even">
+<td>New external hardware</td>
+<td>COM-21214 14-segment displays</td>
+<td>Show the recognized characters</td>
+</tr>
+</tbody>
+</table>
+<section id="trackpad-and-i2c1" class="level3">
+<h3 class="anchored" data-anchor-id="trackpad-and-i2c1">Trackpad and I2C1</h3>
+<p>The trackpad raises RDY when a frame is ready, and the MCU then reads the finger’s position over I²C.</p>
+<div id="fig-trackpad" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-trackpad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/hardware/trackpad_front.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="Front (touch side)"><img src="images/hardware/trackpad_front.png" class="img-fluid figure-img"></a></p>
+<figcaption>Front (touch side)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="images/hardware/trackpad_back.png" class="lightbox" data-gallery="quarto-lightbox-gallery-10" title="Back"><img src="images/hardware/trackpad_back.png" class="img-fluid figure-img"></a></p>
+<figcaption>Back</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-trackpad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: Azoteq TPS65 trackpad. Images from the Azoteq trackpad datasheet.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="spram" class="level3">
+<h3 class="anchored" data-anchor-id="spram">SPRAM</h3>
+<p>The weights fill 93% of the SPRAM, and the MCU reloads them at every boot because the FPGA bitstream can’t initialize SPRAM.</p>
+<div id="fig-spram" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/hardware/spram_sp256k.png" class="lightbox" data-gallery="quarto-lightbox-gallery-11" title="Figure&nbsp;10: One of the four SP256K SPRAM blocks and its ports. Image from the Lattice SPRAM usage guide."><img src="images/hardware/spram_sp256k.png" class="img-fluid figure-img" style="width:70.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spram-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: One of the four SP256K SPRAM blocks and its ports. Image from the <a href="https://hmc-e155.github.io/assets/doc/FPGA-TN-02022-1-3-iCE40-SPRAM-Usage-Guide.pdf">Lattice SPRAM usage guide</a>.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="segment-displays-and-the-display-fpgas" class="level3">
+<h3 class="anchored" data-anchor-id="segment-displays-and-the-display-fpgas">14-segment displays and the display FPGAs</h3>
+<p>Driving all four display modules from one FPGA would take 39 pins, so we split them across two.</p>
+<div id="fig-display" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-display-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/hardware/display_com21214.jpg" class="lightbox" data-gallery="quarto-lightbox-gallery-12" title="Figure&nbsp;11: COM-21214 14-segment display. Image from SparkFun."><img src="images/hardware/display_com21214.jpg" class="img-fluid figure-img" style="width:45.0%"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-display-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: COM-21214 14-segment display. Image from <a href="https://www.sparkfun.com/14-segment-alphanumeric-display-pink.html">SparkFun</a>.
+</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>FPGA</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FPGA_A</td>
+<td>Runs the BNN and sends finished characters to FPGA_B</td>
+</tr>
+<tr class="even">
+<td>FPGA_B</td>
+<td>Drives digits 1 to 8, reads the delete and space buttons, and passes characters to FPGA_B_2</td>
+</tr>
+<tr class="odd">
+<td>FPGA_B_2</td>
+<td>Drives digits 9 to 16</td>
+</tr>
+</tbody>
+</table>
+</section>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>The full system works, and it met every spec below except the trackpad scan rate. The project took about 200 hours between the two of us.</p>
+<p>We were able to draw all 26 letters and 10 digits. The trackpad accepts both uppercase and lowercase letters, but the displays show only uppercase. Letters appear with virtually no delay once the finger lifts for a moment to start the next one. We wrote out the phrases “Hello World” and “I love Microprocessors” completely with our fingers.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Proposal spec</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Scan the trackpad at 100 Hz</td>
+<td><span class="not-met">Not met</span>: 60 Hz, the fastest rate we could get from the trackpad</td>
+</tr>
+<tr class="even">
+<td>Classify 26 letters and 10 numbers</td>
+<td><span class="met">Met</span>: all letters and digits were classified successfully</td>
+</tr>
+<tr class="odd">
+<td>80% accuracy over 50 trials</td>
+<td><span class="met">Met</span>: 100% over 50 trials, since the user can keep adjusting their strokes until the prediction is right (the model alone gets 84.5% on 18,800 test images)</td>
+</tr>
+<tr class="even">
+<td>Result within 100 ms of the completed input</td>
+<td><span class="met">Met</span>: inference takes 1.4 ms, after the 333 ms pause that ends a character</td>
+</tr>
+<tr class="odd">
+<td>Display at 90 Hz</td>
+<td><span class="met">Met</span>: 100 Hz</td>
+</tr>
+<tr class="even">
+<td>Characters shift across the displays</td>
+<td><span class="met">Met</span>: characters shift across all 16 digits, and the buttons delete and add spaces</td>
+</tr>
+</tbody>
+</table>
+<p>Some letters are fairly similar, and some characters look exactly the same on the 14-segment displays, such as 5 and S. We struggled to get the I²C driver working with the trackpad. One large bug that took hours to find was that the wires were switched. SPI was much more reliable, and it was easy enough that we built our own SPI state machine so the BNN FPGA could talk to the display FPGAs.</p>
+<p>In future projects, we would likely use a breakout board for the 14-segment displays, or an LCD screen with more capacity for letters. This would allow us to house all the logic on one FPGA and one MCU. We could also pipeline the BNN to get faster inference. Support for punctuation and symbols would also be useful, but it would require finding new training data.</p>
+<p>The serial monitor shows the touch grid, the 28×28 image sent to FPGA_A, and the model’s top 10 guesses.</p>
+<div id="fig-serial" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-serial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/results/serial_monitor_simulated.png" class="lightbox" data-gallery="quarto-lightbox-gallery-13" title="Figure&nbsp;12: Simulated serial monitor screen for a computer-generated B, drawn with the MCU’s stroke algorithm and scored with the reference model. Values measured on the board are left as --."><img src="images/results/serial_monitor_simulated.png" class="img-fluid figure-img"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-serial-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Simulated serial monitor screen for a computer-generated B, drawn with the MCU’s stroke algorithm and scored with the reference model. Values measured on the board are left as <code>--</code>.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="bill-of-materials" class="level2">
 <h2 class="anchored" data-anchor-id="bill-of-materials">Bill of Materials</h2>
+<div id="tbl-bom" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Parts used in the final build.
+</figcaption>
+<div aria-describedby="tbl-bom-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Part number</th>
+<th style="text-align: center;">Qty</th>
+<th style="text-align: right;">Cost</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MCU dev board</td>
+<td>NUCLEO-L432KC</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="even">
+<td>FPGA board</td>
+<td>UPduino (iCE40UP5K-SG48)</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="odd">
+<td>Capacitive trackpad</td>
+<td>Azoteq TPS65-201A-S</td>
+<td style="text-align: center;">2 (1 spare)</td>
+<td style="text-align: right;">$23.10</td>
+<td>Mouser</td>
+</tr>
+<tr class="even">
+<td>4-digit 14-segment display</td>
+<td>SparkFun COM-21214</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: right;">$23.13 ($14.64 + $8.49 shipping)</td>
+<td><a href="https://www.digikey.com/en/products/detail/sparkfun-electronics/COM-21214/16892534">DigiKey</a></td>
+</tr>
+<tr class="odd">
+<td>NPN transistor</td>
+<td>2N3904</td>
+<td style="text-align: center;">46</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="even">
+<td>PNP transistor</td>
+<td>2N3906</td>
+<td style="text-align: center;">32</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="odd">
+<td>Transistor resistors (base, pull-up, current limit)</td>
+<td>Assorted</td>
+<td style="text-align: center;">92</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="even">
+<td>10 kΩ resistor (pull-ups and pull-downs)</td>
+<td>–</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="odd">
+<td>4.7 kΩ resistor (I²C pull-ups)</td>
+<td>–</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="even">
+<td>Pushbutton (delete, space, two resets)</td>
+<td>–</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="odd">
+<td>Decoupling capacitors, breadboards, jumper wires</td>
+<td>–</td>
+<td style="text-align: center;">N/A</td>
+<td style="text-align: right;">Stockroom</td>
+<td>Stockroom</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td></td>
+<td style="text-align: center;"></td>
+<td style="text-align: right;"><strong>$46.23</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
 </section>
 <section id="photos" class="level2">
 <h2 class="anchored" data-anchor-id="photos">Photos</h2>
@@ -214,9 +686,14 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><a href="https://www.st.com/en/evaluation-tools/nucleo-l432kc.html">NUCLEO-L432KC development board</a>, STMicroelectronics</li>
+<li><a href="https://tinyvision.ai/products/upduino-v3-1">UPduino v3.1 FPGA board</a>, tinyVision.ai</li>
+</ul>
 </section>
 <section id="acknowledgements" class="level2">
 <h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
+<p>Thank you to Prof.&nbsp;Brake, Prof.&nbsp;Spencer, and the E155 tutors for all their help this semester.</p>
 </section>
 <section id="team" class="level2">
 <h2 class="anchored" data-anchor-id="team">Team</h2>
@@ -702,6 +1179,38 @@ ul.task-list li input[type="checkbox"] {
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 

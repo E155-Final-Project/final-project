@@ -15,3 +15,29 @@
   margin-right: 1rem;
   text-decoration: none;
 }
+
+.team-photo {
+  display: block;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.met, .not-met {
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.met {
+  background: #d1f0da;
+  color: #12602b;
+}
+
+.not-met {
+  background: #fadadd;
+  color: #9b1c2b;
+}
