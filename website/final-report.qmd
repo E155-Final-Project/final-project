@@ -196,23 +196,17 @@ The serial monitor shows the touch grid, the 28×28 image sent to FPGA_A, and th
 
 ## Photos
 
-::: {#fig-photos layout-ncol=2}
-![Full system on the bench: MCU, three UPduinos, trackpad, and the four display modules.](images/photos/full_system.jpg){#fig-photo-system}
-
-![Close-up of the trackpad and MCU wiring.](images/photos/trackpad_mcu.jpg){#fig-photo-trackpad}
-
-![The three FPGA boards and the SPI cascade link between them.](images/photos/fpgas.jpg){#fig-photo-fpgas}
-
-![All 16 digits lit, spelling "HELLO WORLD".](images/photos/hello_world.jpg){#fig-photo-hello-world}
-
-Build and demo photos.
-:::
+![The full build on the bench: MCU, three UPduinos, the four 14-segment display modules, and the transistor array that drives them.](images/photos/debugging.jpg){#fig-debugging}
 
 ## Video Demo
 
-{{< video images/video/demo.mp4 title="Writing 'I love Microprocessors' on the trackpad" >}}
+{{< video images/video/hardware_demo.mp4 title="Hardware demo: drawing characters and watching them flow across the 16 digits" >}}
 
-A short walk-through of the system: drawing characters, watching them flow across the 16 digits, and using the delete and space buttons.
+A walk-through of the full system — drawing on the trackpad, characters shifting across all 16 digits, and using the delete and space buttons.
+
+{{< video images/video/ui_demo.mp4 title="Serial monitor UI during a live inference" >}}
+
+The serial-monitor UI: the touch grid, the 28×28 image sent to the BNN, and the top-10 guesses updating in real time.
 
 ## References
 
