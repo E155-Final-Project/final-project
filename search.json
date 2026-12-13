@@ -291,14 +291,14 @@
     "href": "final-report.html#photos",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Photos",
-    "text": "Photos\n\n\n\n\n\n\n\n\n\n\n\n(a) Full system on the bench: MCU, three UPduinos, trackpad, and the four display modules.\n\n\n\n\n\n\n\n\n\n\n\n(b) Close-up of the trackpad and MCU wiring.\n\n\n\n\n\n\n\n\n\n\n\n\n\n(c) The three FPGA boards and the SPI cascade link between them.\n\n\n\n\n\n\n\n\n\n\n\n(d) All 16 digits lit, spelling “HELLO WORLD”.\n\n\n\n\n\n\n\nFigure 15: Build and demo photos."
+    "text": "Photos\n\n\n\n\n\n\nFigure 15: The full build on the bench: MCU, three UPduinos, the four 14-segment display modules, and the transistor array that drives them."
   },
   {
     "objectID": "final-report.html#video-demo",
     "href": "final-report.html#video-demo",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Video Demo",
-    "text": "Video Demo\n\nA short walk-through of the system: drawing characters, watching them flow across the 16 digits, and using the delete and space buttons."
+    "text": "Video Demo\n\nA walk-through of the full system — drawing on the trackpad, characters shifting across all 16 digits, and using the delete and space buttons.\n\nThe serial-monitor UI: the touch grid, the 28×28 image sent to the BNN, and the top-10 guesses updating in real time."
   },
   {
     "objectID": "final-report.html#references",
