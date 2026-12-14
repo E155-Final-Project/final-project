@@ -202,7 +202,7 @@ The serial monitor shows the touch grid, the 28×28 image sent to FPGA_A, and th
 
 {{< video images/video/hardware_demo.mp4 title="Hardware demo: drawing characters and watching them flow across the 16 digits" >}}
 
-A walk-through of the full system — drawing on the trackpad, characters shifting across all 16 digits, and using the delete and space buttons.
+A walk-through of the full system — drawing on the trackpad and watching characters shift across all 16 digits.
 
 {{< video images/video/ui_demo.mp4 title="Serial monitor UI during a live inference" >}}
 
