@@ -298,7 +298,7 @@
     "href": "final-report.html#video-demo",
     "title": "Final Report: Touchscreen to Character BNN",
     "section": "Video Demo",
-    "text": "Video Demo\n\nA walk-through of the full system — drawing on the trackpad, characters shifting across all 16 digits, and using the delete and space buttons.\n\nThe serial-monitor UI: the touch grid, the 28×28 image sent to the BNN, and the top-10 guesses updating in real time."
+    "text": "Video Demo\n\nA walk-through of the full system — drawing on the trackpad and watching characters shift across all 16 digits.\n\nThe serial-monitor UI: the touch grid, the 28×28 image sent to the BNN, and the top-10 guesses updating in real time."
   },
   {
     "objectID": "final-report.html#references",
